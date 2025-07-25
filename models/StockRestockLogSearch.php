@@ -4,12 +4,12 @@ namespace app\models;
 
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\models\ServiceTypes;
+use app\models\StockRestockLog;
 
 /**
- * ServiceTypesSearch represents the model behind the search form of `app\models\ServiceTypes`.
+ * StockRestockLogSearch represents the model behind the search form of `app\models\StockRestockLog`.
  */
-class ServiceTypesSearch extends ServiceTypes
+class StockRestockLogSearch extends StockRestockLog
 {
     /**
      * {@inheritdoc}
@@ -17,9 +17,9 @@ class ServiceTypesSearch extends ServiceTypes
     public function rules()
     {
         return [
-            [['id'], 'integer'],
-            [['name'], 'safe'],
-            [['default_price'], 'number'],
+            [['id', 'stock_id', 'quantity', 'restocked_by'], 'integer'],
+            [['cost_price'], 'number'],
+            [['restocked_at'], 'safe'],
         ];
     }
 
@@ -42,7 +42,7 @@ class ServiceTypesSearch extends ServiceTypes
      */
     public function search($params, $formName = null)
     {
-        $query = ServiceTypes::find();
+        $query = StockRestockLog::find();
 
         // add conditions that should always apply here
 
@@ -61,10 +61,12 @@ class ServiceTypesSearch extends ServiceTypes
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'default_price' => $this->default_price,
+            'stock_id' => $this->stock_id,
+            'quantity' => $this->quantity,
+            'cost_price' => $this->cost_price,
+            'restocked_by' => $this->restocked_by,
+            'restocked_at' => $this->restocked_at,
         ]);
-
-        $query->andFilterWhere(['like', 'name', $this->name]);
 
         return $dataProvider;
     }

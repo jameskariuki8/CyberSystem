@@ -39,7 +39,19 @@ $this->params['breadcrumbs'][] = $this->title;
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Users $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                 },
+                
+                'visibleButtons' => [
+                'update' => function () {
+                    return Yii::$app->user->identity->role === 'admin';
+                },
+                'delete' => function () {
+                    return Yii::$app->user->identity->role === 'admin';
+                },
+                'view' => function () {
+                    return true;
+                },
+            ],
             ],
         ],
     ]); ?>

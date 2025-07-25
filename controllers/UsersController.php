@@ -8,6 +8,7 @@ use app\models\UsersSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\ForbiddenHttpException;
 
 /**
  * UsersController implements the CRUD actions for Users model.
@@ -40,7 +41,7 @@ class UsersController extends Controller
     public function actionIndex()
     {
         $searchModel = new UsersSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -55,7 +56,7 @@ class UsersController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
     public function actionView($id)
-    {
+    {   //Everyone can view
         return $this->render('view', [
             'model' => $this->findModel($id),
         ]);
@@ -68,6 +69,10 @@ class UsersController extends Controller
      */
     public function actionCreate()
     {
+        // Only admin can create
+        if (Yii::$app->user->identity->role !== 'admin') {
+            throw new ForbiddenHttpException('You are not allowed to create users.');
+        }
         $model = new Users();
 
         if ($model->load(Yii::$app->request->post())) {
@@ -94,9 +99,15 @@ class UsersController extends Controller
      */
     public function actionUpdate($id)
     {
+        // Only admin can update
+        if (Yii::$app->user->identity->role !== 'admin') {
+            throw new ForbiddenHttpException('You are not allowed to update users.');
+        }
+
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'User updated successfully.');
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
@@ -114,7 +125,12 @@ class UsersController extends Controller
      */
     public function actionDelete($id)
     {
+         // Only admin can delete
+        if (Yii::$app->user->identity->role !== 'admin') {
+            throw new ForbiddenHttpException('You are not allowed to delete users.');
+        }
         $this->findModel($id)->delete();
+        Yii::$app->session->setFlash('success', 'User deleted successfully.');
 
         return $this->redirect(['index']);
     }

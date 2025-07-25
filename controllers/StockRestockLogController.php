@@ -2,16 +2,16 @@
 
 namespace app\controllers;
 
-use app\models\ServiceTypes;
-use app\models\ServiceTypesSearch;
+use app\models\StockRestockLog;
+use app\models\StockRestockLogSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 
 /**
- * ServiceTypesController implements the CRUD actions for ServiceTypes model.
+ * StockRestockLogController implements the CRUD actions for StockRestockLog model.
  */
-class ServiceTypesController extends Controller
+class StockRestockLogController extends Controller
 {
     /**
      * @inheritDoc
@@ -32,13 +32,13 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Lists all ServiceTypes models.
+     * Lists all StockRestockLog models.
      *
      * @return string
      */
     public function actionIndex()
     {
-        $searchModel = new ServiceTypesSearch();
+        $searchModel = new StockRestockLogSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         return $this->render('index', [
@@ -48,7 +48,7 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Displays a single ServiceTypes model.
+     * Displays a single StockRestockLog model.
      * @param int $id ID
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
@@ -61,13 +61,13 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Creates a new ServiceTypes model.
+     * Creates a new StockRestockLog model.
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
     public function actionCreate()
     {
-        $model = new ServiceTypes();
+        $model = new StockRestockLog();
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
@@ -83,7 +83,7 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Updates an existing ServiceTypes model.
+     * Updates an existing StockRestockLog model.
      * If update is successful, the browser will be redirected to the 'view' page.
      * @param int $id ID
      * @return string|\yii\web\Response
@@ -103,7 +103,7 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Deletes an existing ServiceTypes model.
+     * Deletes an existing StockRestockLog model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
      * @param int $id ID
      * @return \yii\web\Response
@@ -117,15 +117,15 @@ class ServiceTypesController extends Controller
     }
 
     /**
-     * Finds the ServiceTypes model based on its primary key value.
+     * Finds the StockRestockLog model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param int $id ID
-     * @return ServiceTypes the loaded model
+     * @return StockRestockLog the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
     {
-        if (($model = ServiceTypes::findOne(['id' => $id])) !== null) {
+        if (($model = StockRestockLog::findOne(['id' => $id])) !== null) {
             return $model;
         }
 

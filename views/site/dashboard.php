@@ -1,6 +1,6 @@
 <?php
 use yii\helpers\Html;
-use yii\helpers\Url;
+
 
 //$this->title = 'Cyber Dashboard';
 $this->params['breadcrumbs'][] = $this->title;
@@ -8,6 +8,22 @@ $this->params['breadcrumbs'][] = $this->title;
 // Register Chart.js via CDN
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\yii\web\JqueryAsset::class]]);
 ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<?php
+// Count low stock items
+$lowStockCount = \app\models\Stock::find()
+    ->where(['<', 'quantity', 10])
+    ->count();
+
+if ($lowStockCount > 0): ?>
+    <div class="alert shadow-sm" style="background-color: #424c74ff; color: #fff; border-left: 6px solid #ff5555;">
+        <h5 class="mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Low Stock Alert</h5>
+        <p><?= $lowStockCount ?> item(s) are running low (less than 10 in quantity).</p>
+        <?= Html::a('🔍 View Low Stock Items', ['stock/low-stock'], ['class' => 'btn btn-outline-light btn-sm']) ?>
+       <!--button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button-->
+    </div>
+<?php endif; ?>
 
 <style>
 .card-summary {
@@ -21,7 +37,7 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\y
 .card-header {
     font-weight: bold;
     font-size: 1.2rem;
-    background: linear-gradient(135deg, #007bff, #00d4ff);
+    background: #1d2b64;
     color: white;
     border-radius: 1rem 1rem 0 0;
 }
@@ -42,15 +58,17 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\y
             'Monthly Income' => $monthlyIncome,
             'Stationery Income' => $stationeryIncome,
             'Cyber Services Income' => $serviceIncome,
+            '💰 Total Net Income Generated' => $totalRevenue, //
         ];
         foreach ($cards as $title => $amount): ?>
             <div class="col-md-4 mb-4">
-                <div class="card card-summary">
+                <div class="card card-summary <?= ($title === '💰 Total Net Income Generated') ? 'total-income-card' : '' ?>">
                     <div class="card-header"><?= Html::encode($title) ?></div>
                     <div class="card-body">Ksh <?= number_format($amount, 2) ?></div>
                 </div>
             </div>
         <?php endforeach; ?>
+        
     </div>
 
     <hr class="my-5">
@@ -69,12 +87,12 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\y
     <hr class="my-5">
 
     <div class="card shadow">
-        <div class="card-header bg-dark text-white">
+        <div class="card-header custom-header text-white">
             <h5 class="mb-0">🏆 Top 5 Best-Selling Items</h5>
         </div>
         <div class="card-body p-0">
             <table class="table table-hover table-striped table-compact  mb-0">
-                <thead class="table-dark">
+                <thead class="custom-table-head">
                     <tr>
                         <th>#</th>
                         <th>Item Name</th>
@@ -139,6 +157,23 @@ $this->registerCss("
         font-size: 1.05rem;
         margin-bottom: 0;
         padding: 0.5rem 1rem;
+    }
+        
+        /*Styling the All time Revenue*/
+        .total-income-card {
+        background: linear-gradient(135deg, #ff416c, #ff4b2bb4);
+        color: white;
+    }
+    .total-income-card .card-header {
+        background: transparent;
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .total-income-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
     }
 ");
 ?>

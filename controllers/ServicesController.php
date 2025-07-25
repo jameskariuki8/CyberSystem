@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Services;
 use app\models\ServicesSearch;
 use app\models\Employees;
@@ -9,6 +10,8 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
 
 /**
@@ -24,6 +27,33 @@ class ServicesController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                 'access'=>[
+                    'class'=>AccessControl::class,
+                    'rules'=>[
+                        //Allow everyone loged in to access index, view, and create
+                        [
+                            'allow'=>true,
+                            'actions'=>['index','view','create'],
+                            'roles'=>['@'],
+                        ],
+                        [
+                            //Only staff & admin to update
+                            'allow'=>true,
+                            'actions'=>['update'],
+                            'matchCallback'=>function($rule,$action){
+                                return in_array(Yii::$app->user->identity->role,['admin','staff']);
+                            },
+                        ],
+                        // Only admin can delete
+                        [
+                            'allow' => true,
+                            'actions' => ['delete'],
+                            'matchCallback' => function ($rule, $action) {
+                                return Yii::$app->user->identity->role === 'admin';
+                            },
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
@@ -42,7 +72,7 @@ class ServicesController extends Controller
     public function actionIndex()
     {
         $searchModel = new ServicesSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -76,6 +106,7 @@ class ServicesController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+                Yii::$app->session->setFlash('success', 'Service created successfully.');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } 
@@ -94,14 +125,20 @@ class ServicesController extends Controller
      */
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'staff') {
+        throw new ForbiddenHttpException('You are not allowed to update services.');
+        }
         $model = $this->findModel($id);
 
+       $employees = \yii\helpers\ArrayHelper::map(\app\models\Employees::find()->all(), 'id', 'name');
+
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Service updated successfully.');
             return $this->redirect(['view', 'id' => $model->id]);
         }
-
         return $this->render('update', [
             'model' => $model,
+            'employees' => $employees, // pass it to the view
         ]);
     }
 
@@ -114,6 +151,9 @@ class ServicesController extends Controller
      */
     public function actionDelete($id)
     {
+        if (Yii::$app->user->identity->role !== 'admin') {
+        throw new ForbiddenHttpException('Only admins can delete a service.');
+        }
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);

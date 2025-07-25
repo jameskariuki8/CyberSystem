@@ -36,10 +36,11 @@ class Stock extends \yii\db\ActiveRecord
     {
         return [
             [['category', 'cost_price', 'selling_price'], 'default', 'value' => null],
-            [['item_name', 'quantity'], 'required'],
+            [['item_name', 'quantity', 'description'], 'required'],
             [['quantity'], 'integer'],
             [['cost_price', 'selling_price'], 'number'],
             [['added_date'], 'safe'],
+            [['description'], 'string'], // new rule
             [['item_name'], 'string', 'max' => 100],
             [['category'], 'string', 'max' => 50],
         ];
@@ -58,6 +59,7 @@ class Stock extends \yii\db\ActiveRecord
             'cost_price' => 'Cost Price',
             'selling_price' => 'Selling Price',
             'added_date' => 'Added Date',
+            'description' => 'Description', // new label
         ];
     }
 
@@ -81,4 +83,5 @@ class Stock extends \yii\db\ActiveRecord
         return $this->hasMany(StockSales::class, ['stock_id' => 'id']);
     }
 
+    
 }

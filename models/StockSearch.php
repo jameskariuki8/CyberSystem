@@ -18,7 +18,7 @@ class StockSearch extends Stock
     {
         return [
             [['id', 'quantity'], 'integer'],
-            [['item_name', 'category', 'added_date'], 'safe'],
+            [['item_name', 'category','added_date','description'], 'safe'],
             [['cost_price', 'selling_price'], 'number'],
         ];
     }
@@ -68,7 +68,8 @@ class StockSearch extends Stock
         ]);
 
         $query->andFilterWhere(['like', 'item_name', $this->item_name])
-            ->andFilterWhere(['like', 'category', $this->category]);
+            ->andFilterWhere(['like', 'category', $this->category])
+            ->andFilterWhere(['like', 'description', $this->description]); // ← Add this
 
         return $dataProvider;
     }

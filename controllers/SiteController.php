@@ -203,6 +203,7 @@ class SiteController extends Controller
         ->limit(5)
         ->all();    
 
+        $totalRevenue = $stationeryIncome + $serviceIncome;
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
             'todayIncome' => $todayIncome,
@@ -210,7 +211,8 @@ class SiteController extends Controller
             'monthlyIncome' => $monthlyIncome,
             'stationeryIncome' => $stationeryIncome,
             'serviceIncome' => $serviceIncome,
-            'bestSellingItems' => $bestSellingItems
+            'bestSellingItems' => $bestSellingItems,
+            'totalRevenue' => $totalRevenue, 
         ]);
     }
 

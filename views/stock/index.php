@@ -35,9 +35,11 @@ $this->params['breadcrumbs'][] = $this->title;
             'quantity',
             'cost_price',
             'selling_price',
+            'description',
             //'added_date',
             [
                 'class' => ActionColumn::className(),
+                'template'=>Yii::$app->user->identity->role=='admin' ? '{view} {update} {delete}' : '{view}',
                 'urlCreator' => function ($action, Stock $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
                  }

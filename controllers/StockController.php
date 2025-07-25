@@ -2,8 +2,10 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Stock;
 use app\models\StockSearch;
+use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -21,6 +23,26 @@ class StockController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access'=>[
+                    'class'=>AccessControl::class,
+                    'rules'=>[
+                        //Allow everyone loged in to access index, view, and create
+                        [
+                            'allow'=>true,
+                            'actions'=>['index','view','create','low-stock'],
+                            'roles'=>['@'],
+                        ],
+                        [
+                            //Only admin to update and delete
+                            'allow'=>true,
+                            'actions'=>['update', 'delete'],
+                            'matchCallback'=>function($rule,$action){
+                                return Yii::$app->user->identity->role == 'admin';
+                            },
+                        ],
+                    ],
+                ],
+
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
@@ -39,7 +61,7 @@ class StockController extends Controller
     public function actionIndex()
     {
         $searchModel = new StockSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -70,7 +92,7 @@ class StockController extends Controller
         $model = new Stock();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {
@@ -79,6 +101,17 @@ class StockController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+        ]);
+    }
+
+    public function actionLowStock()
+    {
+        $lowStockItems = Stock::find()
+            ->where(['<', 'quantity', 10])
+            ->all();
+
+        return $this->render('low-stock', [
+            'lowStockItems' => $lowStockItems,
         ]);
     }
 
@@ -91,9 +124,16 @@ class StockController extends Controller
      */
     public function actionUpdate($id)
     {
+         // This is just a safety net
+        if (Yii::$app->user->identity->role !== 'admin') {
+            Yii::$app->session->setFlash('error', 'Only admin can update stocks.');
+            return $this->redirect(['index']);
+        }
+
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Stock updated successfully.');
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
@@ -111,7 +151,14 @@ class StockController extends Controller
      */
     public function actionDelete($id)
     {
+        // Safety net check
+        if (Yii::$app->user->identity->role !== 'admin') {
+            Yii::$app->session->setFlash('error', 'Only admin can delete stocks.');
+            return $this->redirect(['index']);
+        }
+
         $this->findModel($id)->delete();
+        Yii::$app->session->setFlash('success', 'Stock deleted successfully.');
 
         return $this->redirect(['index']);
     }

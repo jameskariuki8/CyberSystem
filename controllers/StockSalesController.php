@@ -5,9 +5,12 @@ namespace app\controllers;
 use Yii;
 use app\models\StockSales;
 use app\models\StockSalesSearch;
+use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\ForbiddenHttpException;
+
 
 /**
  * StockSalesController implements the CRUD actions for StockSales model.
@@ -22,6 +25,25 @@ class StockSalesController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access'=>[
+                    'class'=>AccessControl::class,
+                    'rules'=>[
+                        //Allow everyone loged in to access index, view, and create
+                        [
+                            'allow'=>true,
+                            'actions'=>['index','view','create'],
+                            'roles'=>['@'],
+                        ],
+                        [
+                            //Only admin to update and delete
+                            'allow'=>true,
+                            'actions'=>['update', 'delete'],
+                            'matchCallback'=>function($rule,$action){
+                                return Yii::$app->user->identity->role == 'admin';
+                            },
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
@@ -40,7 +62,7 @@ class StockSalesController extends Controller
     public function actionIndex()
     {
         $searchModel = new StockSalesSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -126,9 +148,14 @@ class StockSalesController extends Controller
      */
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->role !== 'admin') {
+        throw new ForbiddenHttpException('You are not allowed to update stock sales.');
+        }
+
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Stock sales updated successfully.');
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
@@ -146,6 +173,9 @@ class StockSalesController extends Controller
      */
     public function actionDelete($id)
     {
+        if (Yii::$app->user->identity->role !== 'admin') {
+        throw new ForbiddenHttpException('You are not allowed to delete stock sales.');
+        }
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);

@@ -40,6 +40,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             return $model->stock->item_name ?? 'N/A';
                         }
                     ],
+                    [
+                        'attribute' => 'description',
+                        'label' => 'Description',
+                        'value' => function($model) {
+                            return $model->stock->description ?? 'No description';
+                        }
+                    ],
                     'quantity_sold',
                    [
                         'attribute' => 'selling_price',
@@ -66,6 +73,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     [
                         'class' => ActionColumn::class,
+                        'template'=>Yii::$app->user->identity->role=='admin' ? '{view} {update} {delete}' : '{view}',
                         'urlCreator' => function ($action, StockSales $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         }

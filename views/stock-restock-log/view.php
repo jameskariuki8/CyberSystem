@@ -4,14 +4,14 @@ use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 /** @var yii\web\View $this */
-/** @var app\models\ServiceTypes $model */
+/** @var app\models\StockRestockLog $model */
 
-$this->title = $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Service Types', 'url' => ['index']];
+$this->title = $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Stock Restock Logs', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
-<div class="service-types-view">
+<div class="stock-restock-log-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
@@ -30,8 +30,11 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id',
-            'name',
-            'default_price',
+            'stock_id',
+            'quantity',
+            'cost_price',
+            'restocked_by',
+            'restocked_at',
         ],
     ]) ?>
 

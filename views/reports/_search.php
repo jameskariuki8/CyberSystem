@@ -4,11 +4,11 @@ use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
-/** @var app\models\ServiceTypesSearch $model */
+/** @var app\models\ReportsSearch $model */
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
-<div class="service-types-search">
+<div class="reports-search">
 
     <?php $form = ActiveForm::begin([
         'action' => ['index'],
@@ -17,9 +17,17 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'id') ?>
 
-    <?= $form->field($model, 'name') ?>
+    <?= $form->field($model, 'report_type') ?>
 
-    <?= $form->field($model, 'default_price') ?>
+    <?= $form->field($model, 'start_date') ?>
+
+    <?= $form->field($model, 'end_date') ?>
+
+    <?= $form->field($model, 'file_path') ?>
+
+    <?php // echo $form->field($model, 'generated_by') ?>
+
+    <?php // echo $form->field($model, 'generated_at') ?>
 
     <div class="form-group">
         <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>

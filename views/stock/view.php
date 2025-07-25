@@ -11,6 +11,7 @@ $this->params['breadcrumbs'][] = ['label' => 'Stocks', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
+
 <div class="stock-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -36,7 +37,9 @@ $this->params['breadcrumbs'][] = $this->title;
             'cost_price',
             'selling_price',
             'added_date',
+            'description',
         ],
     ]) ?>
+
 
 </div>
