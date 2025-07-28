@@ -203,7 +203,17 @@ class SiteController extends Controller
         ->limit(5)
         ->all();    
 
+            // 🧮 Total value of existing stock (unsold)
+        $totalStockValue = $db->createCommand("
+            SELECT SUM(quantity * cost_price) FROM stock
+        ")->queryScalar();
+
+        // 💰 Total value of all stock sales
         $totalRevenue = $stationeryIncome + $serviceIncome;
+        $totalSalesValue =  $totalRevenue;
+        
+        $netProfit = $totalRevenue - $totalStockValue;
+
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
             'todayIncome' => $todayIncome,
@@ -213,6 +223,9 @@ class SiteController extends Controller
             'serviceIncome' => $serviceIncome,
             'bestSellingItems' => $bestSellingItems,
             'totalRevenue' => $totalRevenue, 
+            'totalStockValue' => $totalStockValue,
+            'totalSalesValue' => $totalSalesValue,
+            'netProfit' => $netProfit
         ]);
     }
 

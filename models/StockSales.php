@@ -39,9 +39,9 @@ class StockSales extends \yii\db\ActiveRecord
         return [
             [['stock_id', 'employee_id'], 'default', 'value' => null],
             [['stock_id', 'quantity_sold', 'employee_id'], 'integer'],
-            [['quantity_sold'], 'required'],
+            [['quantity_sold','payment_mode','employee_id'], 'required'],
             [['selling_price', 'total_price'], 'number'],
-            [['selling_date'], 'safe'],
+            [['selling_date','payment_mode'], 'safe'],
             [['stock_id'], 'exist', 'skipOnError' => true, 'targetClass' => Stock::class, 'targetAttribute' => ['stock_id' => 'id']],
             [['employee_id'], 'exist', 'skipOnError' => true, 'targetClass' => Employees::class, 'targetAttribute' => ['employee_id' => 'id']],
         ];

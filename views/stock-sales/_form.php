@@ -54,6 +54,13 @@ foreach ($stocks as $stock) {
     <?= $form->field($model, 'total_price')->textInput(['id' => 'total-price', 'readonly' => true]) ?>
     <!-- Employee dropdown -->
 
+     <?= $form->field($model, 'payment_mode')->dropDownList([
+        'Till'=>'Till',
+        'Cash'=>'Cash'
+     ],        
+        ['prompt' => 'Select mode']
+    ) ?>
+
     <?= $form->field($model, 'employee_id')->dropDownList(
         $employeeList,
         ['prompt' => 'Select Employee']

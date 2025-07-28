@@ -29,7 +29,7 @@ class StockController extends Controller
                         //Allow everyone loged in to access index, view, and create
                         [
                             'allow'=>true,
-                            'actions'=>['index','view','create','low-stock'],
+                            'actions'=>['index','view','create','low-stock','restock'],
                             'roles'=>['@'],
                         ],
                         [
@@ -178,4 +178,45 @@ class StockController extends Controller
 
         throw new NotFoundHttpException('The requested page does not exist.');
     }
+
+
+  public function actionRestock($item_name = null)
+{
+    $model = new Stock(); // Used only for form binding
+    
+
+    // Set item_name if coming from GET
+    if ($item_name !== null) {
+        $model->item_name = $item_name;
+    }
+
+  
+
+    if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+                 
+        // Find the existing stock item by name
+         $existingItem = Stock::find()->where(['item_name' => $model->item_name])->one();
+        var_dump($existingItem);exit;
+
+        if ($existingItem === null) {
+            throw new \yii\web\NotFoundHttpException('Item not found.');
+        }
+
+        // Increase quantity with the submitted quantity
+        $existingItem->quantity += $model->quantity;
+
+        if ($existingItem->save(false)) {
+            Yii::$app->session->setFlash('success', 'Item restocked successfully.');
+            return $this->redirect(['index']);
+        } else {
+            Yii::$app->session->setFlash('error', 'Failed to restock item.');
+        }
+    }
+
+    return $this->render('restock', [
+        'model' => $model,
+    ]);
+}
+
+
 }

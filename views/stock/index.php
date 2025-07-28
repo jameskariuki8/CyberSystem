@@ -17,11 +17,13 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Stock', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
+   
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+
+    <p>
+        <?= Html::a('Create Stock Sales', ['create'], ['class' => 'btn btn-success']) ?>
+    </p>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
@@ -44,6 +46,21 @@ $this->params['breadcrumbs'][] = $this->title;
                     return Url::toRoute([$action, 'id' => $model->id]);
                  }
             ],
+            [
+                'label' => 'Restock',
+                'format' => 'raw',
+                'headerOptions' => ['style' => 'color: #1a75ff;'],
+                'value' => function ($model) {
+                    return Html::a('Restock', ['stock/restock', 'item_name' => $model->item_name], [
+                        'class' => 'btn btn-sm btn-warning',
+                        'title' => 'Restock this item',
+                        
+                        
+                    ]);
+                },
+            ],
+
+            
         ],
     ]); ?>
 

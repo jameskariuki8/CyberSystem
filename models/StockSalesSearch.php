@@ -19,8 +19,9 @@ class StockSalesSearch extends StockSales
     public function rules()
     {
         return [
-            [['id', 'stock_id', 'quantity_sold', 'employee_id'], 'integer'],
-            [['selling_date','item_name'], 'safe'],//include item name here
+            [['id', 'stock_id', 'quantity_sold'], 'integer'],
+            [['selling_date','item_name','description','payment_mode'], 'safe'],//include item name here
+            [['employee_id'],'string'],
             [['selling_price','total_price'], 'number'],
 
         ];
@@ -68,13 +69,18 @@ class StockSalesSearch extends StockSales
             'stock_sales.id' => $this->id,
             'stock_id' => $this->stock_id,
             'quantity_sold' => $this->quantity_sold,
+            'quantity_sold' => $this->quantity_sold,
             'selling_price' => $this->selling_price,
             'employee_id' => $this->employee_id,
             'selling_date' => $this->selling_date,
+
         ]);
 
         // Filter by virtual attributes
         $query->andFilterWhere(['like', 'stock.item_name', $this->item_name]);
+        $query->andFilterWhere(['like', 'stock.description', $this->description]);
+        $query->andFilterWhere(['like', 'stock_sales.payment_mode', $this->payment_mode]);        
+        
 
         if ($this->total_price) {
             $query->andHaving(['total_price' => $this->total_price]);

@@ -77,10 +77,12 @@ if ($lowStockCount > 0): ?>
         <div class="col-md-6">
             <h5 class="text-center">Income Overview (Bar)</h5>
             <canvas id="barChart" style="width:100%; max-width:400px; height:250px;"></canvas>
+            
         </div>
         <div class="col-md-6">
-            <h5 class="text-center">Income Breakdown (Pie)</h5>
-            <canvas id="pieChart" style="width:100%; max-width:300px; height:50px;"></canvas>
+            <h5 class="text-center">Profit Chart</h5>
+            <canvas id="profitChart" style="width:100%; max-width:350px; height:200px;"></canvas>
+
         </div>
     </div>
 
@@ -134,12 +136,7 @@ if ($lowStockCount > 0): ?>
     right: 20px;
     z-index: 999;
 }
-</style>
-
-
-<?php
-$this->registerCss("
-    .table-compact th, .table-compact td {
+.table-compact th, .table-compact td {
         padding: 0.45rem 0.75rem;
         font-size: 0.95rem;
         vertical-align: middle;
@@ -174,12 +171,12 @@ $this->registerCss("
     .total-income-card .card-body {
         font-size: 1.7rem;
         color: #fff;
-    }
-");
-?>
+    }  
+</style>
 
 
 <?php
+
 // Pass PHP data to JS safely
 $this->registerJs("
     const barCtx = document.getElementById('barChart').getContext('2d');
@@ -211,21 +208,37 @@ $this->registerJs("
         }
     });
 
-    const pieCtx = document.getElementById('pieChart').getContext('2d');
-    const pieChart = new Chart(pieCtx, {
-        type: 'pie',
+    const profitCtx = document.getElementById('profitChart').getContext('2d');
+    new Chart(profitCtx, {
+        type: 'bar',
         data: {
-            labels: ['Stationery', 'Cyber Services'],
+            labels: ['Existing Stock Value', 'Total Sales Value'],
             datasets: [{
-                data: [{$stationeryIncome}, {$serviceIncome}],
-                backgroundColor: ['#3f51b5', '#22ff59c9']
+                label: 'Ksh',
+                data: [{$totalStockValue}, {$totalSalesValue}],
+                backgroundColor: ['#61707dff', '#00c0ef'],
+                borderColor: ['#5a6268', '#00acc1'],
+                borderWidth: 2
             }]
         },
         options: {
             responsive: true,
             plugins: {
-                legend: { position: 'bottom' },
-                title: { display: true, text: 'Income Breakdown by Source' }
+                legend: { display: false },
+                title: { display: true, text: 'Stock Value vs Sales (Profit Insight)' },
+                tooltip: {
+                    callbacks: {
+                        label: context => 'Ksh ' + context.raw.toLocaleString()
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => 'Ksh ' + value.toLocaleString()
+                    }
+                }
             }
         }
     });

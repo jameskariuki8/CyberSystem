@@ -64,8 +64,17 @@ $this->params['breadcrumbs'][] = $this->title;
                         'label' => 'Sold By',
                         'value' => function($model) {
                             return $model->employee->name ?? 'N/A';
-                        }
+                        },                        
                     ],
+                     [
+                        'attribute' => 'payment_mode',
+                        'label' => 'Payment Mode',
+                        'value' => function($model) {
+                            return $model->payment_mode ?? 'N/A'; // Directly from StockSales
+                        },                                              
+                       
+                    ],
+
                     [
                         'attribute' => 'selling_date',
                         'format' => ['datetime', 'php:Y-m-d H:i'],
