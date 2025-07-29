@@ -14,7 +14,7 @@ use yii\helpers\ArrayHelper;
 <div class="container mt-4">
     <div class="card shadow-lg" style="border-radius: 1rem;">
         <div class="card-header text-white" style="background: linear-gradient(to right, #1d2b64, #f8cdda); border-radius: 1rem 1rem 0 0;">
-            <h5 class="mb-0">🛠️ Add New Service</h5>
+            <h5 class="mb-0">Add New Service</h5>
         </div>
 
         <div class="card-body p-4">

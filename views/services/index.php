@@ -19,7 +19,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card shadow-lg" style="border-radius: 1rem;">
         <div class="card-header text-white d-flex justify-content-between align-items-center" 
              style="background: linear-gradient(to right, #1d2b64, #f8cdda); border-radius: 1rem 1rem 0 0;">
-            <h5 class="mb-0">🧾 <?= Html::encode($this->title) ?></h5>
+            <h5 class="mb-0"><?= Html::encode($this->title) ?></h5>
             <?= Html::a('<i class="bi bi-plus-circle"></i> Create Service', ['create'], [
                 'class' => 'btn btn-light btn-sm rounded-pill',
                 'style' => 'font-weight: 500;'
