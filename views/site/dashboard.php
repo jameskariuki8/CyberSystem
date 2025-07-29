@@ -187,7 +187,7 @@ $this->registerJs("
             datasets: [{
                 label: 'Ksh',
                 data: [{$todayIncome}, {$weeklyIncome}, {$monthlyIncome}],
-                backgroundColor: ['#ff00bfff', '#28a745', '#075effcc'],
+                backgroundColor: ['#F7CAC9', '#A3C9A8', '#92A8D1'],
                 borderRadius: 8
             }]
         },
