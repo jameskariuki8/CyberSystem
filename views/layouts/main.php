@@ -32,7 +32,7 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
 <header id="header">
     <?php
     NavBar::begin([
-    'brandLabel' => 'CyberSystem',
+    'brandLabel' => 'Cybatech',
     'brandUrl' => Yii::$app->homeUrl,
     'options' => [
         'class' => 'navbar navbar-expand-md navbar-dark bg-dark fixed-top',
@@ -76,6 +76,12 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
         <?= $content ?>
     </div>
 </main>
+<footer class="footer">
+    <div class="container">
+        <p class="pull-left">&copy; Cybatech Solutions Company <?= date('Y') ?></p>
+        <!-- <p class="pull-right"><?= Yii::powered() ?></p> -->
+    </div>
+</footer>
 
 <?php $this->endBody() ?>
 </body>

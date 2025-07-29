@@ -35,9 +35,9 @@ AppAsset::register($this);
 <body>
 <?php $this->beginBody() ?>
 
-<div class="admin-header">
+<!-- <div class="admin-header">
     CYBER MANAGEMENT DASHBOARD
-</div>
+</div> -->
 
 <div class="admin-content">
     <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs'] ?? []]) ?>
