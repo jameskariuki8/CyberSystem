@@ -93,20 +93,16 @@ $this->params['breadcrumbs'][] = $this->title;
                         },
                         'contentOptions' => ['style' => 'white-space: nowrap'],
                         'header' => '⚙️ Actions',
-                        'buttons' => [
-                            'view' => function ($url) {
-                                return Html::a('<i class="bi bi-eye"></i>', $url, ['class' => 'btn btn-sm btn-outline-primary']);
-                            },
-                            'update' => function ($url) {
-                                return Html::a('<i class="bi bi-pencil"></i>', $url, ['class' => 'btn btn-sm btn-outline-success']);
-                            },
-                            'delete' => function ($url) {
-                                return Html::a('<i class="bi bi-trash"></i>', $url, [
-                                    'class' => 'btn btn-sm btn-outline-danger',
-                                    'data' => ['confirm' => 'Are you sure you want to delete this sale?']
-                                ]);
-                            },
-                        ]
+                       'buttons' => [
+                            'view' => fn($url) => Html::a('<i class="bi bi-eye"></i>', $url, ['title' => 'View']),
+                            'update' => fn($url) => Html::a('<i class="bi bi-pencil-square"></i>', $url, ['title' => 'Update']),
+                            'delete' => fn($url) => Html::a('<i class="bi bi-trash-fill"></i>', $url, [
+                                'title' => 'Delete',
+                                'data-confirm' => 'Are you sure you want to delete this employee?',
+                                'data-method' => 'post',
+                            ]),
+                        ],
+                        'contentOptions' => ['style' => 'min-width:100px; text-align:center;']
                     ],
                 ],
             ]); ?>

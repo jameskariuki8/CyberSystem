@@ -60,6 +60,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
 
                     [
+                        'header' => '⚙️ Actions',
                         'class' => ActionColumn::className(),
                         'template' => Yii::$app->user->identity->role == 'admin' ? '{view} {update} {delete}' : '{view}',
                         'urlCreator' => function ($action, Stock $model, $key, $index, $column) {

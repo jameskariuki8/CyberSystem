@@ -57,10 +57,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         'urlCreator' => function ($action, Users $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         },
+                        'header' => '⚙️ Actions',
                         'buttons' => [
                             'view' => fn($url) => Html::a('<i class="bi bi-eye"></i>', $url, ['title' => 'View']),
                             'update' => fn($url) => Html::a('<i class="bi bi-pencil-square"></i>', $url, ['title' => 'Update']),
-                            'delete' => fn($url) => Html::a('<i class="bi bi-trash-fill text-danger"></i>', $url, [
+                            'delete' => fn($url) => Html::a('<i class="bi bi-trash-fill"></i>', $url, [
                                 'title' => 'Delete',
                                 'data-confirm' => 'Are you sure you want to delete this user?',
                                 'data-method' => 'post',

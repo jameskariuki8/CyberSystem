@@ -11,7 +11,7 @@ use yii\db\Query;
 use Mpdf\Mpdf;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-
+use yii\web\ForbiddenHttpException;
 
 class ReportsController extends Controller
 {
@@ -33,6 +33,10 @@ class ReportsController extends Controller
 
     public function actionIndex()
     {
+        // Only admin can create
+        if (Yii::$app->user->identity->role !== 'admin') {
+            throw new ForbiddenHttpException('You are not allowed access.');
+        }
         return $this->render('index');
     }
 

@@ -56,6 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'contentOptions' => ['style' => 'min-width: 150px'],
                     ],
                     [
+                        'header' => '⚙️ Actions',
                         'class' => ActionColumn::className(),
                         'template' => Yii::$app->user->identity->role === 'admin' ? '{view} {update} {delete}' :
                                      (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}'),

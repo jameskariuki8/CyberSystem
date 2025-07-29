@@ -32,9 +32,12 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
 <header id="header">
     <?php
     NavBar::begin([
-        
-        'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top']
-    ]);
+    'brandLabel' => 'CyberSystem',
+    'brandUrl' => Yii::$app->homeUrl,
+    'options' => [
+        'class' => 'navbar navbar-expand-md navbar-dark bg-dark fixed-top',
+    ],
+]);
     echo Nav::widget([
         'options' => ['class' => 'navbar-nav'],
         'items' => [

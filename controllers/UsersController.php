@@ -40,6 +40,10 @@ class UsersController extends Controller
      */
     public function actionIndex()
     {
+        // Only admin can create
+        if (Yii::$app->user->identity->role !== 'admin') {
+            throw new ForbiddenHttpException('You are not allowed access.');
+        }
         $searchModel = new UsersSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -57,6 +61,7 @@ class UsersController extends Controller
      */
     public function actionView($id)
     {   //Everyone can view
+        
         return $this->render('view', [
             'model' => $this->findModel($id),
         ]);

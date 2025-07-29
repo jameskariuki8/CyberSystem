@@ -16,6 +16,7 @@ class SiteController extends Controller
     /**
      * {@inheritdoc}
      */
+    
     public function behaviors()
     {
         return [
@@ -142,7 +143,11 @@ class SiteController extends Controller
 
     public function actionDashboard()
     {
-        $db = Yii::$app->db;
+
+        //Force layout explicitly
+        $this->layout = 'main';
+        
+        $db = Yii::$app->db;       
 
         $today = date('Y-m-d');
         $startOfWeek = date('Y-m-d', strtotime('monday this week'));
@@ -193,7 +198,7 @@ class SiteController extends Controller
             ->bindValue(':start', $startOfMonth)
             ->queryScalar();
 
-         // 🏆 Get best-selling items
+         //  Get best-selling items
          $bestSellingItems = (new Query())
         ->select(['stock.item_name', 'SUM(stock_sales.quantity_sold) AS total_sold'])
         ->from('stock_sales')
@@ -203,12 +208,12 @@ class SiteController extends Controller
         ->limit(5)
         ->all();    
 
-            // 🧮 Total value of existing stock (unsold)
+            //  Total value of existing stock (unsold)
         $totalStockValue = $db->createCommand("
             SELECT SUM(quantity * cost_price) FROM stock
         ")->queryScalar();
 
-        // 💰 Total value of all stock sales
+        // Total value of all stock sales
         $totalRevenue = $stationeryIncome + $serviceIncome;
         $totalSalesValue =  $totalRevenue;
         

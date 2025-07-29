@@ -3,7 +3,7 @@ use yii\helpers\Html;
 
 
 //$this->title = 'Cyber Dashboard';
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = $this->title;
 
 // Register Chart.js via CDN
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\yii\web\JqueryAsset::class]]);
@@ -58,11 +58,11 @@ if ($lowStockCount > 0): ?>
             'Monthly Income' => $monthlyIncome,
             'Stationery Income' => $stationeryIncome,
             'Cyber Services Income' => $serviceIncome,
-            '💰 Total Net Income Generated' => $totalRevenue, //
+            'Total Net Income Generated' => $totalRevenue, //
         ];
         foreach ($cards as $title => $amount): ?>
             <div class="col-md-4 mb-4">
-                <div class="card card-summary <?= ($title === '💰 Total Net Income Generated') ? 'total-income-card' : '' ?>">
+                <div class="card card-summary <?= ($title === 'Total Net Income Generated') ? 'total-income-card' : '' ?>">
                     <div class="card-header"><?= Html::encode($title) ?></div>
                     <div class="card-body">Ksh <?= number_format($amount, 2) ?></div>
                 </div>
@@ -90,7 +90,7 @@ if ($lowStockCount > 0): ?>
 
     <div class="card shadow">
         <div class="card-header custom-header text-white">
-            <h5 class="mb-0">🏆 Top 5 Best-Selling Items</h5>
+            <h5 class="mb-0">Top 5 Best-Selling Items</h5>
         </div>
         <div class="card-body p-0">
             <table class="table table-hover table-striped table-compact  mb-0">
