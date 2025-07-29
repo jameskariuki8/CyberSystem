@@ -120,22 +120,7 @@ if ($lowStockCount > 0): ?>
     </div>
 </div>
 
-<!--Logout Button-->
-<div class="logout-btn">
-    <?= \yii\helpers\Html::beginForm(['/site/logout'], 'post') ?>
-        <?= \yii\helpers\Html::submitButton(
-            'Logout',
-            ['class' => 'btn btn-danger']
-        ) ?>
-    <?= \yii\helpers\Html::endForm() ?>
-</div>
 <style>
-.logout-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 999;
-}
 .table-compact th, .table-compact td {
         padding: 0.45rem 0.75rem;
         font-size: 0.95rem;
