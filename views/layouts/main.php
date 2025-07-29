@@ -42,7 +42,7 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
             ['label' => 'Employees', 'url' => ['/employees']],
             ['label' => 'Services', 'url' => ['/services']],
             ['label' => 'Stock', 'url' => ['/stock']],
-            ['label' => 'SellStock', 'url' => ['/stock-sales']],
+            ['label' => 'Sell Items', 'url' => ['/stock-sales']],
             ['label' => 'Expenses', 'url' => ['/expenses']],
             ['label' => 'Users ', 'url' => ['/users']],
             ['label' => 'Reports ', 'url' => ['/reports']],
