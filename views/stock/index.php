@@ -10,79 +10,84 @@ use yii\grid\GridView;
 /** @var app\models\StockSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Stocks';
+$this->title = 'Stock Inventory';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="stock-index">
+<!-- Include Bootstrap Icons if not yet added -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="container mt-4 stock-index">
 
-   
+    <div class="card shadow-lg" style="border-radius: 1rem;">
+        <div class="card-header d-flex justify-content-between align-items-center text-white"
+             style="background: linear-gradient(to right, #1d2b64, #f8cdda); border-radius: 1rem 1rem 0 0;">
+            <h5 class="mb-0"><?= Html::encode($this->title) ?></h5>
+            <?= Html::a('<i class="bi bi-plus-circle"></i> Create Stock', ['create'], [
+                'class' => 'btn btn-light btn-sm rounded-pill',
+                'style' => 'font-weight: 500;',
+                'title' => 'Add new stock item'
+            ]) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+        <div class="card-body p-3">
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'summaryOptions' => ['class' => 'text-muted'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-hover align-middle'],
+                'columns' => [
+                    ['class' => 'yii\grid\SerialColumn'],
 
-    <p>
-        <?= Html::a('Create Stock Sales', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
+                    'item_name',
+                    'category',
+                    [
+                        'attribute' => 'quantity',
+                        'contentOptions' => ['style' => 'width: 80px; text-align: center;'],
+                    ],
+                    [
+                        'attribute' => 'cost_price',
+                        'format' => ['currency', 'KES'],
+                        'contentOptions' => ['style' => 'width: 120px; text-align: right;'],
+                    ],
+                    [
+                        'attribute' => 'selling_price',
+                        'format' => ['currency', 'KES'],
+                        'contentOptions' => ['style' => 'width: 120px; text-align: right;'],
+                    ],
+                    [
+                        'attribute' => 'description',
+                        'contentOptions' => ['style' => 'min-width: 180px;'],
+                    ],
 
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
+                    [
+                        'class' => ActionColumn::className(),
+                        'template' => Yii::$app->user->identity->role == 'admin' ? '{view} {update} {delete}' : '{view}',
+                        'urlCreator' => function ($action, Stock $model, $key, $index, $column) {
+                            return Url::toRoute([$action, 'id' => $model->id]);
+                        },
+                        'contentOptions' => ['style' => 'white-space: nowrap; width: 120px; text-align: center;'],
+                    ],
 
-            'id',
-            'item_name',
-            'category',
-            'quantity',
-            'cost_price',
-            'selling_price',
-            'description',
-            //'added_date',
-            [
-                'class' => ActionColumn::className(),
-                'template'=>Yii::$app->user->identity->role=='admin' ? '{view} {update} {delete}' : '{view}',
-                'urlCreator' => function ($action, Stock $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
-            ],
-            [
-                'label' => 'Restock',
-                'format' => 'raw',
-                'headerOptions' => ['style' => 'color: #1a75ff;'],
-                'value' => function ($model) {
-                    return Html::a('Restock', ['stock/restock', 'item_name' => $model->item_name], [
-                        'class' => 'btn btn-sm btn-warning',
-                        'title' => 'Restock this item',
-                        
-                        
-                    ]);
-                },
-            ],
-
-            
-        ],
-    ]); ?>
-
-
-<?php
-$this->registerCss("
-    .table {
-        border: 1px solid #ddd;
-        border-radius: 12px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 1);
-    }
-    .table th {
-        background-color: #0004ff28;
-        color: white;
-        text-align: center;
-    }
-    .table td {
-        text-align: center;
-    }
-");
-?>
-
-
-
+                    [
+                        'label' => 'Restock',
+                        'format' => 'raw',
+                        'headerOptions' => ['style' => 'text-align: center;'],
+                        'contentOptions' => ['style' => 'text-align: center;'],
+                        'value' => function ($model) {
+                            return Html::a('<i class="bi bi-box-arrow-in-down"></i> Restock', 
+                                ['stock/restock', 'item_name' => $model->item_name],
+                                [
+                                    'class' => 'btn btn-sm btn-warning rounded-pill',
+                                    'title' => 'Restock this item',
+                                ]
+                            );
+                        },
+                    ],
+                ],
+            ]); ?>
+        </div>
+    </div>
 </div>
+
+<!-- Include Bootstrap Icons if not already included -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

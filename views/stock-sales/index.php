@@ -15,80 +15,103 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="stock-sales-index">
 
-    <h1 class="mb-4"><?= Html::encode($this->title) ?></h1>
+    <h1 style="font-family: 'Segoe UI', sans-serif; font-size: 30px">
+        <?= Html::encode($this->title) ?>
+    </h1>
 
     <p>
-        <?= Html::a('Create Stock Sales', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('<i class="bi bi-plus-circle me-1"></i> Create Stock Sale', ['create'], [
+            'class' => 'btn btn-gradient-primary text-white fw-semibold shadow-sm px-4 py-2',
+            'style' => 'background: #1d2b64; border: none;'
+        ]) ?>
     </p>
 
     <div class="card shadow rounded-4 border-0">
-        <div class="card-header bg-primary text-white fw-bold fs-5 rounded-top-4">
-            Sales Records
+        <div class="card-header text-white fw-semibold fs-5 rounded-top-4"
+             style="background: linear-gradient(60deg, #1d2b64, #f8cdda); font-family: Segoe UI;">
+            Sales Records Overview
         </div>
         <div class="card-body p-0 table-responsive">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
-                'tableOptions' => ['class' => 'table table-striped table-hover mb-0'],
+                'tableOptions' => ['class' => 'table table-striped table-hover mb-0 align-middle'],
                 'columns' => [
                     ['class' => 'yii\grid\SerialColumn'],
 
                     [
                         'attribute' => 'item_name',
                         'label' => 'Item Name',
-                        'value' => function($model) {
-                            return $model->stock->item_name ?? 'N/A';
-                        }
+                        'value' => fn($model) => $model->stock->item_name ?? 'N/A',
+                        'contentOptions' => ['class' => 'text-dark'],
                     ],
                     [
                         'attribute' => 'description',
                         'label' => 'Description',
-                        'value' => function($model) {
-                            return $model->stock->description ?? 'No description';
-                        }
+                        'value' => fn($model) => $model->stock->description ?? 'No description',
+                        'contentOptions' => ['class' => 'text-muted'],
                     ],
-                    'quantity_sold',
-                   [
+                    [
+                        'attribute' => 'quantity_sold',
+                        'label' => 'Qty Sold',
+                        'contentOptions' => ['class' => 'fw-semibold'],
+                    ],
+                    [
                         'attribute' => 'selling_price',
                         'label' => 'Unit Price',
                         'format' => ['decimal', 2],
+                        'contentOptions' => ['class' => 'fw-semibold'],
                     ],
                     [
                         'attribute' => 'total_price',
                         'label' => 'Total',
                         'format' => ['decimal', 2],
-                    ],    
-                   
+                        'contentOptions' => ['class' => 'fw-semibold'],
+                    ],
                     [
                         'attribute' => 'employee_id',
                         'label' => 'Sold By',
-                        'value' => function($model) {
-                            return $model->employee->name ?? 'N/A';
-                        },                        
+                        'value' => fn($model) => $model->employee->name ?? 'N/A',
                     ],
-                     [
+                    [
                         'attribute' => 'payment_mode',
                         'label' => 'Payment Mode',
-                        'value' => function($model) {
-                            return $model->payment_mode ?? 'N/A'; // Directly from StockSales
-                        },                                              
-                       
+                        'value' => fn($model) => $model->payment_mode ?? 'N/A',
+                        'contentOptions' => ['class' => 'text-success fw-semibold'],
                     ],
-
                     [
                         'attribute' => 'selling_date',
+                        'label' => 'Date Sold',
                         'format' => ['datetime', 'php:Y-m-d H:i'],
-                        'label' => 'Date Sold'
+                        'contentOptions' => ['class' => 'text-muted'],
                     ],
                     [
                         'class' => ActionColumn::class,
-                        'template'=>Yii::$app->user->identity->role=='admin' ? '{view} {update} {delete}' : '{view}',
-                        'urlCreator' => function ($action, StockSales $model, $key, $index, $column) {
+                        'template' => Yii::$app->user->identity->role == 'admin' ? '{view} {update} {delete}' : '{view}',
+                        'urlCreator' => function ($action, StockSales $model) {
                             return Url::toRoute([$action, 'id' => $model->id]);
-                        }
+                        },
+                        'contentOptions' => ['style' => 'white-space: nowrap'],
+                        'header' => '⚙️ Actions',
+                        'buttons' => [
+                            'view' => function ($url) {
+                                return Html::a('<i class="bi bi-eye"></i>', $url, ['class' => 'btn btn-sm btn-outline-primary']);
+                            },
+                            'update' => function ($url) {
+                                return Html::a('<i class="bi bi-pencil"></i>', $url, ['class' => 'btn btn-sm btn-outline-success']);
+                            },
+                            'delete' => function ($url) {
+                                return Html::a('<i class="bi bi-trash"></i>', $url, [
+                                    'class' => 'btn btn-sm btn-outline-danger',
+                                    'data' => ['confirm' => 'Are you sure you want to delete this sale?']
+                                ]);
+                            },
+                        ]
                     ],
                 ],
             ]); ?>
         </div>
     </div>
 </div>
+<!-- Bootstrap Icons (if not already included globally) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

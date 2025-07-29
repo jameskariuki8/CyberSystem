@@ -45,7 +45,7 @@ class ExpensesController extends Controller
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'totalExpenses' => $totalExpenses // pass to view            
+            'totalExpenses' => $totalExpenses // pass to view             
         ]);
     }
 

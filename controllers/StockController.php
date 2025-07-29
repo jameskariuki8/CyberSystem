@@ -196,7 +196,7 @@ class StockController extends Controller
                  
         // Find the existing stock item by name
          $existingItem = Stock::find()->where(['item_name' => $model->item_name])->one();
-        var_dump($existingItem);exit;
+   
 
         if ($existingItem === null) {
             throw new \yii\web\NotFoundHttpException('Item not found.');

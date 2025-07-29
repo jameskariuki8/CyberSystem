@@ -13,43 +13,62 @@ use yii\grid\GridView;
 $this->title = 'Services';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="services-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="container mt-4 services-index">
 
-    <p>
-        <?= Html::a('Create Services', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
+    <div class="card shadow-lg" style="border-radius: 1rem;">
+        <div class="card-header text-white d-flex justify-content-between align-items-center" 
+             style="background: linear-gradient(to right, #1d2b64, #f8cdda); border-radius: 1rem 1rem 0 0;">
+            <h5 class="mb-0">🧾 <?= Html::encode($this->title) ?></h5>
+            <?= Html::a('<i class="bi bi-plus-circle"></i> Create Service', ['create'], [
+                'class' => 'btn btn-light btn-sm rounded-pill',
+                'style' => 'font-weight: 500;'
+            ]) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+        <div class="card-body p-3">
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'tableOptions' => ['class' => 'table table-hover table-striped table-bordered'],
+                'summaryOptions' => ['class' => 'text-muted'],
+                'columns' => [
+                    ['class' => 'yii\grid\SerialColumn'],
 
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-
-            'id',
-            'service_name',
-            'price',
-            'service_date',
-            [
-                'attribute' => 'employee_id',
-                'label' => 'Employee Name',
-                'value' => function ($model) {
-                    return $model->employee ? $model->employee->name : 'Not Assigned';
-                },
-            ],
-            [
-
-                'class' => ActionColumn::className(),
-                'template'=>Yii::$app->user->identity->role=='admin' ? '{view} {update} {delete}': (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}'),
-                'urlCreator' => function ($action, Services $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
-            ],
-        ],
-    ]); ?>
-
-
+                
+                    'service_name',
+                    [
+                        'attribute' => 'price',
+                        'format' => ['currency', 'KES'],
+                        'contentOptions' => ['style' => 'width: 120px'],
+                    ],
+                    [
+                        'attribute' => 'service_date',
+                        'format' => ['date', 'php:Y-m-d'],
+                        'contentOptions' => ['style' => 'width: 130px'],
+                    ],
+                    [
+                        'attribute' => 'employee_id',
+                        'label' => 'Employee Name',
+                        'value' => function ($model) {
+                            return $model->employee ? $model->employee->name : 'Not Assigned';
+                        },
+                        'contentOptions' => ['style' => 'min-width: 150px'],
+                    ],
+                    [
+                        'class' => ActionColumn::className(),
+                        'template' => Yii::$app->user->identity->role === 'admin' ? '{view} {update} {delete}' :
+                                     (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}'),
+                        'urlCreator' => function ($action, Services $model, $key, $index, $column) {
+                            return Url::toRoute([$action, 'id' => $model->id]);
+                        },
+                        'contentOptions' => ['style' => 'white-space: nowrap; width: 120px;'],
+                    ],
+                ],
+            ]); ?>
+        </div>
+    </div>
 </div>
+
+<!-- Bootstrap Icons (if not already included) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

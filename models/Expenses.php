@@ -3,7 +3,7 @@
 namespace app\models;
 
 use Yii;
-
+use app\models\Employees;
 /**
  * This is the model class for table "expenses".
  *
@@ -16,6 +16,8 @@ use Yii;
  * @property int|null $approved_by
  * @property string|null $status
  * @property string|null $created_at
+ * @property Employees $employee 
+ * @property int|null $employee_id 
  */
 class Expenses extends \yii\db\ActiveRecord
 {
@@ -47,6 +49,7 @@ class Expenses extends \yii\db\ActiveRecord
             [['amount'], 'number'],
             [['status'], 'string'],
             [['created_at'], 'safe'],
+             [['employee_id'], 'integer'],
             [['expense_type','description'], 'string', 'max' => 100],
             ['status', 'in', 'range' => array_keys(self::optsStatus())],
         ];
@@ -59,6 +62,7 @@ class Expenses extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'employee_id' => 'Employee',
             'expense_type' => 'Expense Type',
             'amount' => 'Amount',
             'description' => 'Description',
@@ -77,6 +81,11 @@ class Expenses extends \yii\db\ActiveRecord
         }
         return false;
     }
+    public function getEmployee()
+    {
+        return $this->hasOne(Employees::class, ['id' => 'employee_id']);
+    }
+
 
     /**
      * column status ENUM value labels

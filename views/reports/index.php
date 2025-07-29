@@ -10,7 +10,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <div class="reports-index container mt-4">
 
     <div class="card shadow-lg mb-4">
-        <div class="card-header bg-dark text-white">
+        <div class="card-header text-white" style="background: #1d2b64">
             <h4 class="mb-0">📅 Export Income Reports</h4>
         </div>
         <div class="card-body">
