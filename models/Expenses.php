@@ -146,4 +146,9 @@ class Expenses extends \yii\db\ActiveRecord
     {
         $this->status = self::STATUS_REJECTED;
     }
+    public static function getTotalExpenses()
+    {
+        return self::find()->sum('amount');
+    }
+    
 }

@@ -9,6 +9,7 @@ use yii\web\Response;
 use yii\filters\VerbFilter;
 use app\models\LoginForm;
 use app\models\ContactForm;
+use app\models\Expenses;
 use yii\db\Query;
 
 class SiteController extends Controller
@@ -219,6 +220,13 @@ class SiteController extends Controller
         
         $netProfit = $totalRevenue - $totalStockValue;
 
+        $tExpenses= Expenses::getTotalExpenses();
+        $netIncome= $totalRevenue-$tExpenses;
+
+        
+
+      
+
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
             'todayIncome' => $todayIncome,
@@ -230,7 +238,9 @@ class SiteController extends Controller
             'totalRevenue' => $totalRevenue, 
             'totalStockValue' => $totalStockValue,
             'totalSalesValue' => $totalSalesValue,
-            'netProfit' => $netProfit
+            'netProfit' => $netProfit,
+            'netIncome'=>$netIncome,
+            'Expenses'=>$tExpenses,
         ]);
     }
 

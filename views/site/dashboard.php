@@ -58,16 +58,19 @@ if ($lowStockCount > 0): ?>
             'Monthly Income' => $monthlyIncome,
             'Stationery Income' => $stationeryIncome,
             'Cyber Services Income' => $serviceIncome,
-            'Total Net Income Generated' => $totalRevenue, //
+            'Total Revenue' => $totalRevenue,
+            'Net Income'=>$netIncome //
         ];
+
         foreach ($cards as $title => $amount): ?>
-            <div class="col-md-4 mb-4">
-                <div class="card card-summary <?= ($title === 'Total Net Income Generated') ? 'total-income-card' : '' ?>">
+            <div class="col-md-4 mb-3">
+                <div class="card card-summary 
+                    <?= ($title === 'Total Revenue') ? 'total-income-card' : (($title === 'Net Income') ? 'net-income-card' : '') ?>">
                     <div class="card-header"><?= Html::encode($title) ?></div>
                     <div class="card-body">Ksh <?= number_format($amount, 2) ?></div>
                 </div>
             </div>
-        <?php endforeach; ?>
+        <?php endforeach; ?>       
         
     </div>
 
@@ -135,21 +138,16 @@ if ($lowStockCount > 0): ?>
         margin-bottom: 0;
     }
 
-    .card-header h5 {
-        font-size: 1.05rem;
-        margin-bottom: 0;
-        padding: 0.5rem 1rem;
-    }
-        
+         
         /*Styling the All time Revenue*/
-        .total-income-card {
-        background: linear-gradient(135deg, #ff416c, #ff4b2bb4);
+    .total-income-card {
+        background: linear-gradient(135deg, #2d5986, #538cc6);
         color: white;
     }
     .total-income-card .card-header {
         background: transparent;
         color: #fff;
-        font-size: 1.3rem;
+        font-size: 1.1rem;
         font-weight: bold;
         border-bottom: 1px solid rgba(255,255,255,0.2);
     }
@@ -157,6 +155,23 @@ if ($lowStockCount > 0): ?>
         font-size: 1.7rem;
         color: #fff;
     }  
+
+    .net-income-card {
+    background: linear-gradient(135deg, #3a6073, #16222a); /* green-teal blend */
+    color: white;
+    }
+    .net-income-card .card-header {
+        background: transparent;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .net-income-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+
 </style>
 
 
