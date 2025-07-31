@@ -70,7 +70,7 @@ if ($lowStockCount > 0): ?>
                     <div class="card-body">Ksh <?= number_format($amount, 2) ?></div>
                 </div>
             </div>
-        <?php endforeach; ?>       
+        <?php endforeach; ?>
         
     </div>
 

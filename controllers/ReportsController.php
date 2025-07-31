@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\components\BaseController;
 use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;

@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\components\BaseController;
 use Yii;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -23,11 +24,11 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['dashboard'],//Ensures only logged in users can access the dashboard
+                'only' => ['dashboard'],
                 'rules' => [
                     [
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], // authenticated users
                     ],
                 ],
             ],
@@ -63,7 +64,10 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+        return $this->redirect(['site/dashboard']);
     }
 
     /**
@@ -71,33 +75,91 @@ class SiteController extends Controller
      *
      * @return Response|string
      */
-    public function actionLogin()
-    {
-        $this->layout = 'login';
+   public function actionLogin()
+{
+    $this->layout = 'login';
 
-        // If already logged in, redirect to dashboard
-        if (!Yii::$app->user->isGuest) {
-            return $this->redirect(['site/dashboard']);
+    Yii::info("=== LOGIN ACTION STARTED ===", 'debug');
+    Yii::info("User isGuest: " . (Yii::$app->user->isGuest ? 'true' : 'false'), 'debug');
+    Yii::info("Session has login_role: " . (Yii::$app->session->has('login_role') ? 'true' : 'false'), 'debug');
+
+    if (!Yii::$app->user->isGuest) {
+        Yii::info("User already logged in, redirecting to dashboard", 'debug');
+        return $this->redirect(['site/dashboard']);
+    }
+
+    // Step 1: Role selection (set database)
+    if (!Yii::$app->session->has('login_role')) {
+        Yii::info("No login_role in session, showing role selection", 'debug');
+        $model = new LoginForm(['scenario' => 'setDatabase']);
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            Yii::info("Role selection validated, setting session variables", 'debug');
+            Yii::$app->session->set('login_role', $model->role);
+            Yii::$app->session->set('login_admin_name', $model->admin_name);
+            return $this->refresh(); // Move to login step
         }
 
-        $model = new LoginForm();
+        return $this->render('set-database', ['model' => $model]);
+    }
 
-        if ($model->load(Yii::$app->request->post())) {
-            if (!$model->login()) {
-                // SUCCESS: Redirect to dashboard
-                Yii::$app->session->setFlash('error', 'Incorrect username or password.');
+    // Step 2: Login form
+    Yii::info("Login_role found in session, showing login form", 'debug');
+    $model = new LoginForm(['scenario' => 'login']);
+    $model->role = Yii::$app->session->get('login_role');
+    $model->admin_name = Yii::$app->session->get('login_admin_name');
+
+    if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+        Yii::info("Login form validated, attempting login", 'debug');
+        if ($model->login()) {
+            // Clear session variables on successful login
+            Yii::$app->session->remove('login_role');
+            Yii::$app->session->remove('login_admin_name');
+
+            // Redirect based on role
+            if ($model->role === 'superadmin') {
+                Yii::info("Superadmin login successful, redirecting to admin/index", 'debug');
+                return $this->redirect(['admin/index']);
             } else {
-                // FAILED: Show flash error                
+                Yii::info("Admin login successful, redirecting to site/dashboard", 'debug');
                 return $this->redirect(['site/dashboard']);
             }
+        } else {
+            // Login failed - clear session and show error
+            Yii::info("Login failed, clearing session and redirecting", 'debug');
+            Yii::$app->session->remove('login_role');
+            Yii::$app->session->remove('login_admin_name');
+            Yii::$app->session->setFlash('error', 'Invalid username or password.');
+            
+            // Redirect back to role selection
+            return $this->redirect(['site/login']);
         }
-
-        // Clear password field and render form
-        $model->password = '';
-        return $this->render('login', [
-            'model' => $model,
-        ]);
     }
+
+    return $this->render('login', ['model' => $model]);
+}
+
+    
+   public function actionSetDatabase()
+{
+    $model = new LoginForm();
+    $model->load(Yii::$app->request->post());
+
+    if ($model->role === 'superadmin') {
+        Yii::$app->session->set('dynamic_db', 'cms'); // Use 'cms' for superadmin
+    } elseif (in_array($model->role, ['admin', 'staff'])) {
+        $adminName = strtolower(trim($model->admin_name));
+        Yii::$app->session->set('dynamic_db', "db_{$adminName}"); // Use user-specific DB for others
+    }
+
+    return $this->redirect(['site/login']);
+}
+
+public function actionChooseDb()
+{
+    $model = new LoginForm(['scenario' => 'setDatabase']);
+    return $this->render('set-database', ['model' => $model]);
+}
 
 
     /**
@@ -108,7 +170,6 @@ class SiteController extends Controller
     public function actionLogout()
     {
         Yii::$app->user->logout();
-
         return $this->goHome();
     }
 
@@ -122,14 +183,13 @@ class SiteController extends Controller
         $model = new ContactForm();
         if ($model->load(Yii::$app->request->post()) && $model->contact(Yii::$app->params['adminEmail'])) {
             Yii::$app->session->setFlash('contactFormSubmitted');
-
             return $this->refresh();
         }
         return $this->render('contact', [
             'model' => $model,
         ]);
     }
-    public $layout = 'admin';
+
     /**
      * Displays about page.
      *
@@ -141,12 +201,28 @@ class SiteController extends Controller
     }
 
 
-
     public function actionDashboard()
     {
+        // Debug logging
+        Yii::info("Dashboard action called", 'debug');
+        Yii::info("User isGuest: " . (Yii::$app->user->isGuest ? 'true' : 'false'), 'debug');
+        
+        if (Yii::$app->user->identity) {
+            Yii::info("User identity exists: " . Yii::$app->user->identity->username, 'debug');
+        } else {
+            Yii::info("No user identity found", 'debug');
+        }
 
-        //Force layout explicitly
+        // Force layout explicitly
         $this->layout = 'main';
+        
+        // Double-check user is authenticated
+        if (Yii::$app->user->isGuest) {
+            Yii::info("User is guest, redirecting to login", 'debug');
+            return $this->redirect(['site/login']);
+        }
+        
+        Yii::info("User authenticated, proceeding to render dashboard", 'debug');
         
         $db = Yii::$app->db;       
 
@@ -166,7 +242,6 @@ class SiteController extends Controller
         $monthlyStockIncome = $db->createCommand("SELECT SUM(total_price) FROM stock_sales WHERE DATE(selling_date) >= :start")
             ->bindValue(':start', $startOfMonth)
             ->queryScalar();
-
 
         // Services income
         $todayServiceIncome = $db->createCommand("SELECT SUM(price) FROM services WHERE DATE(service_date) = :today")
@@ -209,7 +284,7 @@ class SiteController extends Controller
         ->limit(5)
         ->all();    
 
-            //  Total value of existing stock (unsold)
+        //  Total value of existing stock (unsold)
         $totalStockValue = $db->createCommand("
             SELECT SUM(quantity * cost_price) FROM stock
         ")->queryScalar();
@@ -223,9 +298,7 @@ class SiteController extends Controller
         $tExpenses= Expenses::getTotalExpenses();
         $netIncome= $totalRevenue-$tExpenses;
 
-        
-
-      
+        Yii::info("Dashboard data prepared, rendering view", 'debug');
 
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
@@ -243,5 +316,4 @@ class SiteController extends Controller
             'Expenses'=>$tExpenses,
         ]);
     }
-
 }

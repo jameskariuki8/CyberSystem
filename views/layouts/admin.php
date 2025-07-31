@@ -19,14 +19,72 @@ AppAsset::register($this);
     body {
       background: #f4f6f9;
       font-family: 'Segoe UI', sans-serif;
+      margin: 0;
     }
-    .admin-header {
+
+    .navbar {
       background: linear-gradient(to right, #1d2b64, #f8cdda);
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       color: white;
-      padding: 15px 30px;
-      font-size: 1.6rem;
+      flex-wrap: wrap;
+    }
+
+    .navbar-brand {
+      font-size: 1.5rem;
       font-weight: bold;
     }
+
+    .navbar-menu {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .navbar-menu a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.3s ease;
+    }
+
+    .navbar-menu a:hover {
+      opacity: 0.8;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .hamburger div {
+      width: 25px;
+      height: 3px;
+      background: white;
+    }
+
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: #1d2b64;
+        padding: 10px 0;
+      }
+
+      .navbar-menu.show {
+        display: flex;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+    }
+
     .admin-content {
       padding: 20px 40px;
     }
@@ -35,14 +93,21 @@ AppAsset::register($this);
 <body>
 <?php $this->beginBody() ?>
 
-<!-- <div class="admin-header">
+<div class="admin-header">
     CYBER MANAGEMENT DASHBOARD
-</div> -->
+</div>
 
 <div class="admin-content">
     <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs'] ?? []]) ?>
     <?= $content ?>
 </div>
+
+<script>
+  function toggleMenu() {
+    const menu = document.getElementById('navbarMenu');
+    menu.classList.toggle('show');
+  }
+</script>
 
 <?php $this->endBody() ?>
 </body>

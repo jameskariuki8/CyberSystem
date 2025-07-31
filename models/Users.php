@@ -13,6 +13,7 @@ use yii\web\IdentityInterface;
  * @property string|null $email
  * @property string|null $created_at
  * @property string $role
+ * @property string|null $auth_key
  */
 class Users extends \yii\db\ActiveRecord implements IdentityInterface
 {
@@ -22,6 +23,10 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
      */
     const ROLE_ADMIN = 'admin';
     const ROLE_STAFF = 'staff';
+    const ROLE_SUPERADMIN = 'superadmin';
+
+    const STATUS_ACTIVE = 'active';
+    const STATUS_INACTIVE = 'disabled';
 
     /**
      * {@inheritdoc}
@@ -42,11 +47,13 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
             [['username', 'password'], 'required'],
             [['created_at'], 'safe'],
             [['role'], 'string'],
-            [['username', 'password', 'email'], 'string', 'max' => 255],
+            [['username', 'password', 'email', 'auth_key'], 'string', 'max' => 255],
             ['role', 'in', 'range' => array_keys(self::optsRole())],
             [['username'], 'unique'],
             [['email'], 'email'], // Valid email format
             [['email'], 'unique'], //Prevents duplicate email entries
+            [['status'], 'default', 'value' => self::STATUS_ACTIVE],
+            [['status'], 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE]],
         ];
     }
 
@@ -62,6 +69,7 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
             'email' => 'Email',
             'created_at' => 'Created At',
             'role' => 'Role',
+            'auth_key' => 'Auth Key',
         ];
     }
 
@@ -69,6 +77,9 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
     {
         if ($insert) {
             $this->created_at = date('Y-m-d H:i:s'); // current timestamp
+            if (empty($this->auth_key)) {
+                $this->auth_key = Yii::$app->security->generateRandomString();
+            }
         }
         return parent::beforeSave($insert);
     }
@@ -112,9 +123,21 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
    
     public static function findIdentity($id)
     {
+        // Check if we need to switch database based on session
+        if (Yii::$app->session->has('current_admin_db')) {
+            $dbName = Yii::$app->session->get('current_admin_db');
+            if ($dbName !== 'cms') {
+                try {
+                    \app\custom\DatabaseSwitcher::switchToDatabase($dbName);
+                    Yii::info("Switched to database {$dbName} for user identity lookup", 'auth');
+                } catch (\Exception $e) {
+                    Yii::error("Failed to switch database for user identity: " . $e->getMessage(), 'auth');
+                }
+            }
+        }
+        
         return static::findOne($id);
     }
-
     public static function findIdentityByAccessToken($token, $type = null)
     {
         return null; // or implement if needed
@@ -122,7 +145,18 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
 
     public static function findByUsername($username)
     {
-        return static::findOne(['username' => $username]);
+        Yii::info("Finding user by username: $username", 'auth');
+        Yii::info("Current database: " . Yii::$app->db->dsn, 'auth');
+        
+        $user = static::findOne(['username' => $username]);
+        
+        if ($user) {
+            Yii::info("User found: ID {$user->id}, Role: {$user->role}", 'auth');
+        } else {
+            Yii::info("User not found in current database", 'auth');
+        }
+        
+        return $user;
     }
 
     public function getId()
@@ -132,7 +166,8 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
 
     public function getAuthKey()
     {
-        return $this->auth_key;
+        // Handle missing auth_key gracefully
+        return $this->auth_key ?? '';
     }
 
     public function validateAuthKey($authKey)
@@ -143,5 +178,27 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
     public function validatePassword($password)
     {
         return $this->password === $password; // or use hash validation later
+    }
+
+    /*superadmin*/
+
+    public static function getStatusOptions()
+    {
+        return [
+            self::STATUS_ACTIVE => 'Enabled',
+            self::STATUS_INACTIVE => 'Disabled',
+        ];
+    }
+
+    public function getStatusLabel()
+    {
+        return self::getStatusOptions()[$this->status] ?? 'Unknown';
+    }
+
+    public static function getDb()
+    {
+        // Always use the main connection for user authentication
+        // Don't let database switching affect user identity
+        return \Yii::$app->get('db');
     }
 }

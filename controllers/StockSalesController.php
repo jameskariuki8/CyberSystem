@@ -5,6 +5,7 @@ namespace app\controllers;
 use Yii;
 use app\models\StockSales;
 use app\models\StockSalesSearch;
+use app\components\BaseController;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
