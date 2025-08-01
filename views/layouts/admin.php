@@ -94,7 +94,7 @@ AppAsset::register($this);
 <?php $this->beginBody() ?>
 
 <div class="admin-header">
-    CYBER MANAGEMENT DASHBOARD
+  
 </div>
 
 <div class="admin-content">

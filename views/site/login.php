@@ -16,6 +16,7 @@ $this->title = 'Login';
                 | Database: <strong>db_<?= Html::encode(Yii::$app->session->get('login_admin_name')) ?></strong>
             <?php endif; ?>
             <?= Html::a('Change', ['site/clear-login-session'], ['class' => 'pull-right']) ?>
+
         </div>
     <?php endif; ?>
 

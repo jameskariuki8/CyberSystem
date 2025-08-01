@@ -173,6 +173,17 @@ public function actionChooseDb()
         return $this->goHome();
     }
 
+
+
+    public function actionClearLoginSession()
+{
+    Yii::$app->session->remove('login_role');
+    Yii::$app->session->remove('login_admin_name');
+
+    // Redirect to set-database page to allow role/database selection
+    return $this->redirect(['site/set-database']);
+}
+
     /**
      * Displays contact page.
      *
