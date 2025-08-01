@@ -11,12 +11,14 @@ use yii\filters\AccessControl;
 
 class AdminController extends Controller
 {
+    public $layout = 'admin';
+    
     public function behaviors()
     {
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'create', 'toggle-status'], // actions to protect
+                'only' => ['index', 'create', 'manage', 'toggle-status'], // actions to protect
                 'rules' => [
                     [
                         'allow' => true,
@@ -30,6 +32,8 @@ class AdminController extends Controller
         ];
     }
 
+   
+
     public function actionIndex()
     {
         $dataProvider = new ActiveDataProvider([
@@ -37,9 +41,7 @@ class AdminController extends Controller
             'pagination' => ['pageSize' => 10],
         ]);
 
-        return $this->render('index', [
-            'dataProvider' => $dataProvider,
-        ]);
+        return $this->render('index', ['dataProvider' => $dataProvider]);
     }
 
     public function actionCreate()
@@ -96,6 +98,63 @@ class AdminController extends Controller
     return $this->render('create', ['model' => $model]);
 }
 
+    public function actionManage()
+    {
+        // Get all databases that start with 'db_'
+        $databases = [];
+        $allUsers = [];
+        
+        try {
+            $dbList = Yii::$app->db->createCommand("SHOW DATABASES LIKE 'db_%'")->queryColumn();
+            
+            foreach ($dbList as $dbName) {
+                try {
+                    // Connect to each database
+                    $db = new \yii\db\Connection([
+                        'dsn' => "mysql:host=localhost;dbname=$dbName",
+                        'username' => Yii::$app->db->username,
+                        'password' => Yii::$app->db->password,
+                        'charset' => 'utf8mb4',
+                    ]);
+                    $db->open();
+                    
+                    // Get users from this database
+                    $users = $db->createCommand("SELECT id, username, email, role, status, created_at FROM users")->queryAll();
+                    
+                    foreach ($users as $user) {
+                        $user['database_name'] = $dbName;
+                        $allUsers[] = $user;
+                    }
+                    
+                    $db->close();
+                } catch (\Exception $e) {
+                    // Skip databases that can't be accessed
+                    continue;
+                }
+            }
+            
+            // Also get users from the main database
+            $mainUsers = Users::find()->asArray()->all();
+            foreach ($mainUsers as $user) {
+                $user['database_name'] = Yii::$app->db->dsn;
+                $allUsers[] = $user;
+            }
+            
+        } catch (\Exception $e) {
+            Yii::error('Error fetching databases: ' . $e->getMessage());
+        }
+        
+        // Create a custom data provider for the combined data
+        $dataProvider = new \yii\data\ArrayDataProvider([
+            'allModels' => $allUsers,
+            'pagination' => ['pageSize' => 10],
+            'sort' => [
+                'attributes' => ['id', 'username', 'email', 'role', 'status', 'created_at', 'database_name'],
+            ],
+        ]);
+
+        return $this->render('manage', ['dataProvider' => $dataProvider]);
+    }
 
     public function actionToggleStatus($id)
     {
@@ -109,29 +168,8 @@ class AdminController extends Controller
             : Users::STATUS_ACTIVE;
 
         $user->save(false);
-        return $this->redirect(['index']);
+        return $this->redirect(['manage']);
     }
 
-    public function actionAssignDb($id)
-{
-    $user = Users::findOne($id);
-    if (!$user || $user->role !== 'admin') {
-        Yii::$app->session->setFlash('error', 'Invalid admin user.');
-        return $this->redirect(['index']);
-    }
-
-    // Check if the corresponding DB exists
-    $dbName = 'db_' . $user->username;
-    $dbList = Yii::$app->db->createCommand('SHOW DATABASES')->queryColumn();
-
-    if (!in_array($dbName, $dbList)) {
-        Yii::$app->session->setFlash('error', "Database '$dbName' not found.");
-    } else {
-        // Save db name in session for testing (or just redirect to simulate assignment)
-        Yii::$app->session->setFlash('success', "Database '$dbName' assigned to '{$user->username}'.");
-    }
-
-    return $this->redirect(['index']);
-}
-
+    
 }
