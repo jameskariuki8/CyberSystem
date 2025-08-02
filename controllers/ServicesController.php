@@ -6,6 +6,7 @@ use Yii;
 use app\models\Services;
 use app\models\ServicesSearch;
 use app\models\Employees;
+use app\components\BaseController;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;

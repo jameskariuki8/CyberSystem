@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\models\Expenses;
-use app\models\ExpensesSearch;
+use app\models\StockRestockLog;
+use app\models\StockRestockLogSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;

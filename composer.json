@@ -21,7 +21,8 @@
         "kartik-v/yii2-krajee-base": "3.0.5",
         "phpoffice/phpspreadsheet": "^4.4",
         "yiisoft/yii2-jui": "^2.0",
-        "mpdf/mpdf": "v8.2.5"
+        "mpdf/mpdf": "v8.2.5",
+        "yiisoft/yii2-bootstrap4": "^2.0"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

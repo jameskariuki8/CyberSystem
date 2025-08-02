@@ -5,7 +5,7 @@ namespace app\controllers;
 use Yii;
 use app\models\Stock;
 use app\models\StockSearch;
-use app\models\StockRestockLog;
+use app\components\BaseController;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -182,63 +182,42 @@ class StockController extends Controller
 
 
   public function actionRestock($item_name = null)
-    {
-        $model = new Stock(); // Used only for form binding
-        
-
-        // Set item_name if coming from GET
-        if ($item_name !== null) {
-            $model->item_name = $item_name;
-        }
-
+{
+    $model = new Stock(); // Used only for form binding
     
 
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
-                    
-            // Find the existing stock item by name
-            $existingItem = Stock::find()->where(['item_name' => $model->item_name])->one();           
-    
-
-            if ($existingItem === null) {
-                throw new \yii\web\NotFoundHttpException('Item not found.');
-            }
-          
-            // Increase quantity with the submitted quantity
-            $restockQty = $model->quantity;   
-            
-            //Replacing existing prices
-            $newCostPrice = $model->cost_price;
-            $newSellingPrice = $model->selling_price;
-
-            // Updating the existing item
-            $existingItem->quantity += $restockQty;
-            $existingItem->cost_price = $newCostPrice; 
-            $existingItem->selling_price = $newSellingPrice;
-            
-            
-
-            if ($existingItem->save(false)) {
-               
-                 // Log the restock
-                $log = new StockRestockLog();
-                $log->stock_id = $existingItem->id;
-                $log->quantity_restocked = $restockQty;
-                $log->restock_price = $existingItem->cost_price ?? 0;
-                $log->restocked_at = date('Y-m-d H:i:s');
-                $log->save(false);
-               
-               
-                Yii::$app->session->setFlash('success', 'Item restocked successfully.');
-                return $this->redirect(['index']);
-            } else {
-                Yii::$app->session->setFlash('error', 'Failed to restock item.');
-            }
-        }
-
-        return $this->render('restock', [
-            'model' => $model,
-        ]);
+    // Set item_name if coming from GET
+    if ($item_name !== null) {
+        $model->item_name = $item_name;
     }
+
+  
+
+    if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+                 
+        // Find the existing stock item by name
+         $existingItem = Stock::find()->where(['item_name' => $model->item_name])->one();
+   
+
+        if ($existingItem === null) {
+            throw new \yii\web\NotFoundHttpException('Item not found.');
+        }
+
+        // Increase quantity with the submitted quantity
+        $existingItem->quantity += $model->quantity;
+
+        if ($existingItem->save(false)) {
+            Yii::$app->session->setFlash('success', 'Item restocked successfully.');
+            return $this->redirect(['index']);
+        } else {
+            Yii::$app->session->setFlash('error', 'Failed to restock item.');
+        }
+    }
+
+    return $this->render('restock', [
+        'model' => $model,
+    ]);
+}
 
 
 }
