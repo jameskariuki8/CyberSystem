@@ -44,7 +44,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     [
                         'class' => ActionColumn::class,
-                        'template' => Yii::$app->user->identity->role == 'admin'
+                        'template' => in_array(Yii::$app->user->identity->role,['superadmin','admin'])
                             ? '{view} {update} {delete}'
                             : (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}'),
                         'urlCreator' => function ($action, Employees $model, $key, $index, $column) {

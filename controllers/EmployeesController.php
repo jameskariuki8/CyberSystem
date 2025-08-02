@@ -37,11 +37,10 @@ class EmployeesController extends Controller
                             'roles'=>['@'],
                         ],
                         [
-                            //Only staff & admin to update
                             'allow'=>true,
                             'actions'=>['update'],
                             'matchCallback'=>function($rule,$action){
-                                return in_array(Yii::$app->user->identity->role,['admin','staff']);
+                                return in_array(Yii::$app->user->identity->role,['superadmin','admin','staff']);
                             },
                         ],
                         // Only admin can delete
@@ -49,7 +48,7 @@ class EmployeesController extends Controller
                             'allow' => true,
                             'actions' => ['delete'],
                             'matchCallback' => function ($rule, $action) {
-                                return Yii::$app->user->identity->role === 'admin';
+                                return in_array(Yii::$app->user->identity->role,['superadmin','admin']);
                             },
                         ],
                     ],
@@ -126,7 +125,7 @@ class EmployeesController extends Controller
      */
     public function actionUpdate($id)
     {
-        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'staff') {
+        if (Yii::$app->user->identity->role !== 'superadmin' &&Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'staff') {
         throw new ForbiddenHttpException('You are not allowed to update staff members.');
         }
         $model = $this->findModel($id);
@@ -150,10 +149,11 @@ class EmployeesController extends Controller
      */
     public function actionDelete($id)
     {
-        if (Yii::$app->user->identity->role !== 'admin') {
-        throw new ForbiddenHttpException('Only admins can delete a staff member.');
+        if (Yii::$app->user->identity->role !== 'superadmin' && Yii::$app->user->identity->role !== 'admin') {
+        throw new ForbiddenHttpException('Only superadmins & admins can delete a staff member.');
         }
         $this->findModel($id)->delete();
+        Yii::$app->session->setFlash('success', 'staff member deleted successfully.');
 
         return $this->redirect(['index']);
     }

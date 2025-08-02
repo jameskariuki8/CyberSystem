@@ -235,11 +235,33 @@ public function actionChooseDb()
         
         Yii::info("User authenticated, proceeding to render dashboard", 'debug');
         
-        $db = Yii::$app->db;       
+       $db = Yii::$app->db;       
 
         $today = date('Y-m-d');
         $startOfWeek = date('Y-m-d', strtotime('monday this week'));
         $startOfMonth = date('Y-m-01');
+
+        $firstDayLastMonth = date('Y-m-01', strtotime('first day of last month'));
+        $lastDayLastMonth = date('Y-m-t', strtotime('last day of last month'));
+
+        $lastMonthStockIncome = $db->createCommand("
+            SELECT SUM(total_price) FROM stock_sales 
+            WHERE DATE(selling_date) BETWEEN :start AND :end
+        ")
+        ->bindValue(':start', $firstDayLastMonth)
+        ->bindValue(':end', $lastDayLastMonth)
+        ->queryScalar();
+
+        $lastMonthServiceIncome = $db->createCommand("
+            SELECT SUM(price) FROM services 
+            WHERE DATE(service_date) BETWEEN :start AND :end
+        ")
+        ->bindValue(':start', $firstDayLastMonth)
+        ->bindValue(':end', $lastDayLastMonth)
+        ->queryScalar();
+
+        $lastMonthRevenue = $lastMonthStockIncome + $lastMonthServiceIncome;
+        
 
         // Income calculations
         $todayStockIncome = $db->createCommand("SELECT SUM(total_price) FROM stock_sales WHERE DATE(selling_date) = :today")
@@ -253,6 +275,7 @@ public function actionChooseDb()
         $monthlyStockIncome = $db->createCommand("SELECT SUM(total_price) FROM stock_sales WHERE DATE(selling_date) >= :start")
             ->bindValue(':start', $startOfMonth)
             ->queryScalar();
+
 
         // Services income
         $todayServiceIncome = $db->createCommand("SELECT SUM(price) FROM services WHERE DATE(service_date) = :today")
@@ -269,6 +292,18 @@ public function actionChooseDb()
 
         // Grand totals
         $todayIncome = $todayStockIncome + $todayServiceIncome;
+        $yesterday = date('Y-m-d', strtotime('-1 day'));
+
+        $yesterdayStockIncome = $db->createCommand("SELECT SUM(total_price) FROM stock_sales WHERE DATE(selling_date) = :yesterday")
+        ->bindValue(':yesterday', $yesterday)
+        ->queryScalar();
+
+        $yesterdayServiceIncome = $db->createCommand("SELECT SUM(price) FROM services WHERE DATE(service_date) = :yesterday")
+        ->bindValue(':yesterday', $yesterday)
+        ->queryScalar();
+
+        $yesterdayIncome = $yesterdayStockIncome + $yesterdayServiceIncome;
+        
         $weeklyIncome = $weeklyStockIncome + $weeklyServiceIncome;
         $monthlyIncome = $monthlyStockIncome + $monthlyServiceIncome;
 
@@ -277,8 +312,15 @@ public function actionChooseDb()
             SELECT SUM(s.total_price)
             FROM stock_sales s
             JOIN stock st ON s.stock_id = st.id
-            WHERE st.category = 'Stationery'
-        ")->queryScalar();
+            WHERE st.category = 'Stationery' AND DATE(s.selling_date) >= :start
+        ")->bindValue(':start', $startOfMonth)->queryScalar();
+
+        $electronics = $db->createCommand("
+            SELECT SUM(s.total_price)
+            FROM stock_sales s
+            JOIN stock st ON s.stock_id = st.id
+            WHERE st.category = 'Electronics' AND DATE(s.selling_date) >= :start
+        ")->bindValue(':start', $startOfMonth)->queryScalar();
 
         // Cyber Services income
         $serviceIncome = $db->createCommand("SELECT SUM(price) FROM services WHERE DATE(service_date) >= :start")
@@ -295,13 +337,13 @@ public function actionChooseDb()
         ->limit(5)
         ->all();    
 
-        //  Total value of existing stock (unsold)
+            //  Total value of existing stock (unsold)
         $totalStockValue = $db->createCommand("
             SELECT SUM(quantity * cost_price) FROM stock
         ")->queryScalar();
 
         // Total value of all stock sales
-        $totalRevenue = $stationeryIncome + $serviceIncome;
+        $totalRevenue = $stationeryIncome + $serviceIncome + $electronics;
         $totalSalesValue =  $totalRevenue;
         
         $netProfit = $totalRevenue - $totalStockValue;
@@ -309,13 +351,24 @@ public function actionChooseDb()
         $tExpenses= Expenses::getTotalExpenses();
         $netIncome= $totalRevenue-$tExpenses;
 
-        Yii::info("Dashboard data prepared, rendering view", 'debug');
+        $monthlyExpenses = Expenses::getMonthlyExpenses($startOfMonth);
+        $monthlyNetIncome = $monthlyIncome - $monthlyExpenses;
+        $lastMonthExpenses = Expenses::getMonthlyExpenses($firstDayLastMonth, $lastDayLastMonth);
+        $lastMonthNetIncome = $lastMonthRevenue - $lastMonthExpenses;
+
+      
 
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
             'todayIncome' => $todayIncome,
+            'yesterdayIncome'=> $yesterdayIncome,
             'weeklyIncome' => $weeklyIncome,
             'monthlyIncome' => $monthlyIncome,
+            'monthlyExpenses' => $monthlyExpenses,
+            'lastMonthExpenses'=>$lastMonthExpenses,
+            'monthlyNetIncome'=>$monthlyNetIncome,
+            'lastMonthNetIncome'=>$lastMonthNetIncome,
+            'lastMonthRevenue' =>$lastMonthRevenue,
             'stationeryIncome' => $stationeryIncome,
             'serviceIncome' => $serviceIncome,
             'bestSellingItems' => $bestSellingItems,
@@ -325,6 +378,7 @@ public function actionChooseDb()
             'netProfit' => $netProfit,
             'netIncome'=>$netIncome,
             'Expenses'=>$tExpenses,
+            'electronics' => $electronics 
         ]);
     }
 }

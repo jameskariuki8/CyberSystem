@@ -35,7 +35,7 @@ class ReportsController extends Controller
     public function actionIndex()
     {
         // Only admin can create
-        if (Yii::$app->user->identity->role !== 'admin') {
+        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
             throw new ForbiddenHttpException('You are not allowed access.');
         }
         return $this->render('index');

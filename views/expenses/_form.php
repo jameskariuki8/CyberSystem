@@ -51,7 +51,7 @@ use yii\helpers\ArrayHelper;
                     'class' => 'form-control'
                 ]) ?>
             </div>
-            <?php if (!$model->isNewRecord && Yii::$app->user->identity->role === 'admin'): ?>
+            <?php if (!$model->isNewRecord && in_array(Yii::$app->user->identity->role,['superadmin','admin'])): ?>
             <div class="mb-4">
                 <?= $form->field($model, 'status')->dropDownList([                   
                     'approved' => 'Approved',

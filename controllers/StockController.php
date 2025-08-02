@@ -38,7 +38,7 @@ class StockController extends Controller
                             'allow'=>true,
                             'actions'=>['update', 'delete'],
                             'matchCallback'=>function($rule,$action){
-                                return Yii::$app->user->identity->role == 'admin';
+                                return in_array(Yii::$app->user->identity->role,['superadmin','admin']);
                             },
                         ],
                     ],
@@ -126,8 +126,8 @@ class StockController extends Controller
     public function actionUpdate($id)
     {
          // This is just a safety net
-        if (Yii::$app->user->identity->role !== 'admin') {
-            Yii::$app->session->setFlash('error', 'Only admin can update stocks.');
+        if (Yii::$app->user->identity->role !== 'superadmin' && Yii::$app->user->identity->role !== 'admin') {
+            Yii::$app->session->setFlash('error', 'Only admin & superadmin can update stocks.');
             return $this->redirect(['index']);
         }
 
@@ -153,8 +153,8 @@ class StockController extends Controller
     public function actionDelete($id)
     {
         // Safety net check
-        if (Yii::$app->user->identity->role !== 'admin') {
-            Yii::$app->session->setFlash('error', 'Only admin can delete stocks.');
+        if (Yii::$app->user->identity->role !== 'superadmin'&& Yii::$app->user->identity->role !== 'admin') {
+            Yii::$app->session->setFlash('error', 'Only admin & superadmin can delete stocks.');
             return $this->redirect(['index']);
         }
 

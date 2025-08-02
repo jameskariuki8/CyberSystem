@@ -51,10 +51,10 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     [
                         'class' => ActionColumn::class,
-                        'template' => Yii::$app->user->identity->role == 'admin'
-                            ? '{view} {update} {delete}'
-                            : (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}'),
-                        'urlCreator' => function ($action, Users $model, $key, $index, $column) {
+                        'template' => Yii::$app->user->identity->role == 'superadmin' ? '{view} {update} {delete}': 
+                         (Yii::$app->user->identity->role === 'admin' ? '{view} {update} {delete}' :
+                         (Yii::$app->user->identity->role === 'staff' ? '{view} {update}' : '{view}')),
+                         'urlCreator' => function ($action, Users $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         },
                         'header' => '⚙️ Actions',

@@ -36,11 +36,11 @@ class StockSalesController extends Controller
                             'roles'=>['@'],
                         ],
                         [
-                            //Only admin to update and delete
+                            //Only admin & Superadmin to update and delete
                             'allow'=>true,
                             'actions'=>['update', 'delete'],
                             'matchCallback'=>function($rule,$action){
-                                return Yii::$app->user->identity->role == 'admin';
+                                return in_array(Yii::$app->user->identity->role,['superadmin','admin']);
                             },
                         ],
                     ],
@@ -151,7 +151,7 @@ class StockSalesController extends Controller
      */
     public function actionUpdate($id)
     {
-        if (Yii::$app->user->identity->role !== 'admin') {
+        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
         throw new ForbiddenHttpException('You are not allowed to update stock sales.');
         }
 
@@ -176,10 +176,11 @@ class StockSalesController extends Controller
      */
     public function actionDelete($id)
     {
-        if (Yii::$app->user->identity->role !== 'admin') {
+        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
         throw new ForbiddenHttpException('You are not allowed to delete stock sales.');
         }
         $this->findModel($id)->delete();
+         Yii::$app->session->setFlash('success', 'Stock sale recorded deleted successfully.');
 
         return $this->redirect(['index']);
     }

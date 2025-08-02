@@ -112,9 +112,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                  [
                         'class' => ActionColumn::class,
-                        'template' => Yii::$app->user->identity->role == 'admin'
-                            ? '{view} {update} {delete}'
-                            : (Yii::$app->user->identity->role === 'staff' ? '{view}' : '{view}'),
+                        'template' => in_array(Yii::$app->user->identity->role, ['superadmin', 'admin']) 
+                            ? '{view} {update} {delete}' 
+                            : (Yii::$app->user->identity->role === 'staff' 
+                                ? '{view}' : '{view}'),
                         'urlCreator' => function ($action, Expenses $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         },

@@ -92,8 +92,9 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
     public static function optsRole()
     {
         return [
+            self::ROLE_SUPERADMIN => 'superadmin',
             self::ROLE_ADMIN => 'admin',
-            self::ROLE_STAFF => 'staff',
+            self::ROLE_STAFF => 'staff',            
         ];
     }
 
@@ -117,6 +118,18 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
     {
         $this->role = self::ROLE_ADMIN;
     }
+
+
+    public function isRoleSuperadmin()
+    {
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
+    public function setRoleToSuperadmin()
+    {
+        $this->role = self::ROLE_SUPERADMIN;
+    }
+
 
     /**
      * @return bool
