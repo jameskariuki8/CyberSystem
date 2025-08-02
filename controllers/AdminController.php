@@ -119,7 +119,7 @@ class AdminController extends Controller
                     $db->open();
                     
                     // Get users from this database
-                    $users = $db->createCommand("SELECT id, username, email, role, status, created_at FROM users")->queryAll();
+                    $users = $db->createCommand("SELECT id, username, email, role, status FROM users")->queryAll();
                     
                     foreach ($users as $user) {
                         $user['database_name'] = $dbName;
@@ -149,7 +149,7 @@ class AdminController extends Controller
             'allModels' => $allUsers,
             'pagination' => ['pageSize' => 10],
             'sort' => [
-                'attributes' => ['id', 'username', 'email', 'role', 'status', 'created_at', 'database_name'],
+                'attributes' => ['id', 'username', 'email', 'role', 'status', 'database_name'],
             ],
         ]);
 
