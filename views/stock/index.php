@@ -30,6 +30,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
 
         <div class="card-body p-3">
+            <div class="table-responsive">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
@@ -41,8 +42,23 @@ $this->params['breadcrumbs'][] = $this->title;
                     'item_name',
                     'category',
                     [
+                        'attribute' => 'description',
+                        'contentOptions' => ['style' => 'min-width: 180px;'],
+                    ],
+                    [
                         'attribute' => 'quantity',
-                        'contentOptions' => ['style' => 'width: 80px; text-align: center;'],
+                        'contentOptions' => ['style' => 'text-align: center;'],
+                    ],
+                    [
+                        'label' => 'Total Buying Price',
+                        'format' => ['currency', 'KES'],
+                        'value' => function ($model) {
+                            return $model->totalBuyingCost;
+                        },
+                        'contentOptions' => ['style' => 'width: 140px; text-align: right; color: #004d00; font-weight: bold; font-size: 15px'],
+                         'headerOptions' => [
+                            'style' => 'color: #004d00; font-weight: bold;', 
+                        ],
                     ],
                     [
                         'attribute' => 'cost_price',
@@ -52,12 +68,19 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute' => 'selling_price',
                         'format' => ['currency', 'KES'],
-                        'contentOptions' => ['style' => 'width: 120px; text-align: right;'],
-                    ],
+                        'contentOptions' => ['style' => 'width: 120px; text-align: right;'],                       
+                    ],     
                     [
-                        'attribute' => 'description',
-                        'contentOptions' => ['style' => 'min-width: 180px;'],
-                    ],
+                        'label' => 'Profit Returned',
+                        'format' => ['currency', 'KES'],
+                        'value' => function ($model) {
+                            return $model->totalProfit;
+                        },
+                        'contentOptions' => ['style' => 'width: 140px; text-align: right; color: #002266; font-weight: bold; font-size: 15px'],
+                        'headerOptions' => [
+                            'style' => 'color: #002266; font-weight: bold;',
+                        ],
+                    ],               
 
                     [
                         'header' => '⚙️ Actions',
@@ -86,6 +109,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                 ],
             ]); ?>
+            </div>
         </div>
     </div>
 </div>

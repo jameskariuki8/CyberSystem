@@ -49,6 +49,8 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
             ['label' => 'Expenses', 'url' => ['/expenses']],
             ['label' => 'Users ', 'url' => ['/users']],
             ['label' => 'Reports ', 'url' => ['/reports']],
+            ['label' => 'Restocking History ', 'url' => ['/stock-restock-log']],
+
 
 
             Yii::$app->user->isGuest

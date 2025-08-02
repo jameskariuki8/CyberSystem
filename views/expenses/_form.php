@@ -9,7 +9,7 @@ use yii\helpers\ArrayHelper;
 /** @var app\models\Expenses $model */
 /** @var yii\widgets\ActiveForm $form */
 ?>
-
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 <div class="container mt-4">
     <div class="card shadow" style="border-radius: 1rem;">
         <div class="card-header text-white" style="background: linear-gradient(to right, #1d2b64, #f8cdda); border-radius: 1rem 1rem 0 0;">
@@ -51,17 +51,28 @@ use yii\helpers\ArrayHelper;
                     'class' => 'form-control'
                 ]) ?>
             </div>
-
+            <?php if (!$model->isNewRecord && Yii::$app->user->identity->role === 'admin'): ?>
             <div class="mb-4">
-                <?= $form->field($model, 'status')->dropDownList([
-                    'pending' => 'Pending',
+                <?= $form->field($model, 'status')->dropDownList([                   
                     'approved' => 'Approved',
                     'rejected' => 'Rejected',
-                ], ['prompt' => 'Select Status', 'class' => 'form-select']) ?>
+                ], ['prompt' => 'Select Status', 'class' => 'form-select']) ?>                
             </div>
+            <?php elseif (!$model->isNewRecord): ?>
+                <!-- Preserve current status for non-admins during update -->
+                <?= $form->field($model, 'status')->hiddenInput()->label(false) ?>
+            <?php endif; ?>
 
             <div class="text-end">
-                <?= Html::submitButton('<i class="bi bi-save-fill"></i> Save Expense', ['class' => 'btn btn-primary px-4']) ?>
+                 <?= Html::submitButton(
+                    $model->isNewRecord
+                        ? '<i class="bi bi-save-fill"></i> Save Expense'
+                        : '<i class="bi bi-save2-fill"></i> Update Expense',
+                    ['class' => 'btn px-4',
+                     'style' => 'background-color: #1d2b64; color: white; border: none;'
+                    ],
+                    
+                ) ?>
             </div>
 
             <?php ActiveForm::end(); ?>

@@ -31,6 +31,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'service_name',
+            'description',
             'price',
             'service_date',
             'employee_id',

@@ -68,8 +68,16 @@ foreach ($stocks as $stock) {
                 <div class="col-md-6 mb-3">
                     <?= $form->field($model, 'payment_mode')->dropDownList(
                         ['Till' => 'Till', 'Cash' => 'Cash'],
-                        ['prompt' => 'Select Payment Mode', 'class' => 'form-select rounded-pill']
+                        ['prompt' => 'Select Payment Mode', 'class' => 'form-select rounded-pill'],
+                        
                     ) ?>
+                </div>
+                <!-- Transaction Code Field -->
+                <div class="col-md-6 mb-3" id="transaction-code-wrapper" style="display: none;">
+                    <?= $form->field($model, 'transaction_code')->textInput([
+                        'placeholder' => 'CONFIRMATION CODE',
+                        'class' => 'form-control rounded-pill bg-light',                        
+                    ]) ?>
                 </div>
 
                 <div class="col-md-6 mb-3">
@@ -136,5 +144,26 @@ $this->registerJs(<<<JS
     });
 
     document.getElementById('selling-date').value = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+   // Show/hide transaction_code based on payment_mode
+   function toggleTransactionCode() {
+    var selected = $('#stocksales-payment_mode').val();
+    if (selected === 'Till') {
+        $('#transaction-code-wrapper').slideDown();
+    } else {
+        $('#transaction-code-wrapper').slideUp();
+        $('#stocksales-transaction_code').val(); // optional auto-fill
+    }
+}
+
+// On page load
+toggleTransactionCode();
+
+// On change
+$('#stocksales-payment_mode').on('change', function() {
+    toggleTransactionCode();
+});
+
 JS);
+
 ?>

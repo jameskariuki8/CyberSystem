@@ -40,19 +40,60 @@ class StockSales extends \yii\db\ActiveRecord
             [['stock_id', 'employee_id'], 'default', 'value' => null],
             [['stock_id', 'quantity_sold', 'employee_id'], 'integer'],
             [['quantity_sold','payment_mode','employee_id'], 'required'],
-            [['selling_price', 'total_price'], 'number'],
-            [['selling_date','payment_mode'], 'safe'],
+            
+            ['transaction_code', 'required', 'when'=>function($model){
+                return $model->payment_mode==='Till';
+            },'whenClient'=>"function(attribute,value){
+                return $('#stocksales-payment_mode').val()=='Till';
+            }"],
+
+            // Custom validation rule to disallow code if not Till
+            ['transaction_code', 'validateTransactionCode'],
+                     
+            ['transaction_code', 'validateTransactionCodeUniqueness'],
+
+            [['payment_mode', 'transaction_code'], 'string', 'max' => 255],
+            [['selling_price', 'total_price','profit'], 'number'],
+            [['selling_date','payment_mode','transaction_code','cost_price'], 'safe'],
             [['stock_id'], 'exist', 'skipOnError' => true, 'targetClass' => Stock::class, 'targetAttribute' => ['stock_id' => 'id']],
             [['employee_id'], 'exist', 'skipOnError' => true, 'targetClass' => Employees::class, 'targetAttribute' => ['employee_id' => 'id']],
         ];
     }
+    /**
+     * Custom validator to prevent transaction code if payment is not 'Till'
+     */
+    public function validateTransactionCode($attribute, $params)
+    {
+        if ($this->payment_mode !== 'Till' && !empty($this->$attribute) && $this->$attribute !== 'N/A') {
+            $this->addError($attribute, 'Transaction code should only be entered for Till payments.');
+        }
+    }
+
+    public function validateTransactionCodeUniqueness($attribute, $params)
+    {
+        if ($this->payment_mode === 'Till' && $this->$attribute !== 'N/A') {
+            $query = self::find()
+                ->where(['transaction_code' => $this->$attribute])
+                ->andWhere(['payment_mode' => 'Till']); // only check Till duplicates
+
+            if (!$this->isNewRecord) {
+                $query->andWhere(['<>', 'id', $this->id]);
+            }
+
+            if ($query->exists()) {
+                $this->addError($attribute, 'This transaction code already exists for another Till payment.');
+            }
+        }
+    }
+
+   
 
     /**
      * {@inheritdoc}
      */
     public function attributeLabels()
     {
-        return [
+        return [ 
             'id' => 'ID',
             'stock_id' => 'Stock Name',
             'quantity_sold' => 'Quantity Sold',
@@ -60,6 +101,10 @@ class StockSales extends \yii\db\ActiveRecord
             'employee_id' => 'Employee Name',
             'selling_price' => 'Selling Price (per unit)',
             'total_price' => 'Total Price',
+            'payment_mode' => 'Payment Mode',           
+            'transaction_code' => 'Transaction Code',
+            
+
         ];
     }
     
@@ -135,4 +180,13 @@ class StockSales extends \yii\db\ActiveRecord
         return $this->hasOne(Stock::class, ['id' => 'stock_id']);
     }
     
+    public function beforeValidate()
+    {
+        if ($this->payment_mode === 'Cash') {
+            $this->transaction_code = 'N/A'; // Automatically fill in for cash
+        }
+
+        return parent::beforeValidate();
+    }
+
 }

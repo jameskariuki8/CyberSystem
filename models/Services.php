@@ -34,9 +34,9 @@ class Services extends \yii\db\ActiveRecord
     {
         return [
             [['employee_id'], 'default', 'value' => null],
-            [['service_name', 'price'], 'required'],
+            [['service_name', 'price','description'], 'required'],
             [['price'], 'number'],
-            [['service_date'], 'safe'],
+            [['service_date','description'], 'safe'],
             [['employee_id'], 'integer'],
             [['service_name'], 'string', 'max' => 100],
             [['employee_id'], 'exist', 'skipOnError' => true, 'targetClass' => Employees::class, 'targetAttribute' => ['employee_id' => 'id']],
@@ -51,9 +51,10 @@ class Services extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'service_name' => 'Service Name',
+            'description'=>' Describe service',
             'price' => 'Price',
             'service_date' => 'Service Date',
-            'employee_id' => 'Employee Name',
+            'employee_id' => 'Served by',
         ];
     }
 

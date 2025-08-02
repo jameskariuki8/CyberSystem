@@ -29,7 +29,7 @@ use yii\widgets\ActiveForm;
                 <?= $form->field($model, 'category')->dropDownList(
                     [
                         'Stationery' => 'Stationery',
-                        'Computer Accessories' => 'Computer Accessories',
+                        'Electronics' => 'Electronics',
                     ],
                     [
                         'prompt' => 'Select Category',

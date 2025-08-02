@@ -31,8 +31,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'expense_type',
-            'amount',
-            'approved_by',
+            'amount',            
             'status',
             'created_at',
         ],

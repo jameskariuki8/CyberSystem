@@ -53,19 +53,37 @@ if ($lowStockCount > 0): ?>
     <div class="row">
         <?php
         $cards = [
-            'Today\'s Income' => $todayIncome,
-            'Weekly Income' => $weeklyIncome,
-            'Monthly Income' => $monthlyIncome,
-            'Stationery Income' => $stationeryIncome,
-            'Cyber Services Income' => $serviceIncome,
-            'Total Revenue' => $totalRevenue,
-            'Net Income'=>$netIncome //
+            'Today\'s Revenue' => $todayIncome,
+            'Yesterday Revenue' => $yesterdayIncome,
+            'Weekly Revenue' => $weeklyIncome,
+            'Monthly Revenue' => $monthlyIncome,            
+            'Stationery Revenue' => $stationeryIncome,
+            'Services Revenue' => $serviceIncome,            
+            'Electronics Revenue'=>$electronics,
+            'Last Month Revenue'=>$lastMonthRevenue,
+            'Monthly Expenses' =>$monthlyExpenses,
+            'Last Month Expenses'=> $lastMonthExpenses,
+            'last Month Net Income'=>$lastMonthNetIncome,
+            'All-time Total Revenue' => $totalRevenue,
+            'All-time Net Income'=>$netIncome,            
+            
+            //
+
         ];
 
         foreach ($cards as $title => $amount): ?>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-3 mb-3">
                 <div class="card card-summary 
-                    <?= ($title === 'Total Revenue') ? 'total-income-card' : (($title === 'Net Income') ? 'net-income-card' : '') ?>">
+                    <?= 
+                    ($title === 'All-time Total Revenue') ? 'total-income-card' : 
+                    (($title === 'All-time Net Income') ? 'net-income-card' :                     
+                    (($title === 'Monthly Revenue') ? 'monthly-revenue-card' :
+                    (($title === 'Last Month Revenue') ? 'last-month-revenue-card' :
+                    (($title === 'Monthly Expenses') ? 'monthly-expense-card' :
+                    (($title === 'Last Month Expenses') ? 'last-month-expense-card' :
+                    (($title === 'last Month Net Income') ? 'last-month-net-card' :
+                    
+                    '')))))) ?>">
                     <div class="card-header"><?= Html::encode($title) ?></div>
                     <div class="card-body">Ksh <?= number_format($amount, 2) ?></div>
                 </div>
@@ -78,7 +96,7 @@ if ($lowStockCount > 0): ?>
 
     <div class="row">
         <div class="col-md-6">
-            <h5 class="text-center">Income Overview (Bar)</h5>
+            <h5 class="text-center">Income Overview</h5>
             <canvas id="barChart" style="width:100%; max-width:400px; height:250px;"></canvas>
             
         </div>
@@ -141,7 +159,7 @@ if ($lowStockCount > 0): ?>
          
         /*Styling the All time Revenue*/
     .total-income-card {
-        background: linear-gradient(135deg, #2d5986, #538cc6);
+        background: linear-gradient(135deg, #000d1a, #000d1a);
         color: white;
     }
     .total-income-card .card-header {
@@ -157,7 +175,7 @@ if ($lowStockCount > 0): ?>
     }  
 
     .net-income-card {
-    background: linear-gradient(135deg, #3a6073, #16222a); /* green-teal blend */
+    background: linear-gradient(135deg, #006666, #006666); 
     color: white;
     }
     .net-income-card .card-header {
@@ -168,6 +186,66 @@ if ($lowStockCount > 0): ?>
         border-bottom: 1px solid rgba(255,255,255,0.2);
     }
     .net-income-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+
+
+    .monthly-revenue-card {
+        background: linear-gradient(135deg, #4facfe, #00f2fe); 
+        color: white;
+    }
+    .monthly-revenue-card .card-header,
+    .last-month-revenue-card .card-header,
+    .monthly-expense-card .card-header,
+    .last-month-expense-card .card-header,
+    .last-month-net-card .card-header {
+        background: transparent;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .monthly-revenue-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+    .monthly-revenue-card {
+        background: linear-gradient(135deg, #336699, #19334d); 
+    }
+
+    .last-month-revenue-card {
+        background: linear-gradient(135deg, #3d5c5c, #1f2e2e); 
+        color: white;
+    }
+    .last-month-revenue-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+
+    .monthly-expense-card {
+        background: linear-gradient(135deg, #800040,  #4d0026); 
+        color: white;
+    }
+    .monthly-expense-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+
+    .last-month-expense-card {
+        background: linear-gradient(135deg, #ff3333, #800000); 
+        color: white;
+    }
+    .last-month-expense-card .card-body {
+        font-size: 1.7rem;
+        color: #fff;
+    }
+
+    .last-month-net-card {
+        background: linear-gradient(135deg, #26734d, #06130d); 
+        color: white;
+    }
+    .last-month-net-card .card-body {
         font-size: 1.7rem;
         color: #fff;
     }
@@ -183,11 +261,11 @@ $this->registerJs("
     const barChart = new Chart(barCtx, {
         type: 'bar',
         data: {
-            labels: ['Today', 'This Week', 'This Month'],
+            labels: ['Today', 'This Week', 'This Month','All Time'],
             datasets: [{
                 label: 'Ksh',
-                data: [{$todayIncome}, {$weeklyIncome}, {$monthlyIncome}],
-                backgroundColor: ['#F7CAC9', '#A3C9A8', '#92A8D1'],
+                data: [{$todayIncome}, {$weeklyIncome}, {$monthlyIncome},{$totalRevenue}],
+                backgroundColor: ['#ffb347', '#f88379', '#6c91bf', '#7fc8a9'],
                 borderRadius: 8
             }]
         },
@@ -195,7 +273,7 @@ $this->registerJs("
             responsive: true,
             plugins: {
                 legend: { display: false },
-                title: { display: true, text: 'Income Summary' }
+                title: { display: true, text: 'Income Summary'}
             },
             scales: {
                 y: {

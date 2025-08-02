@@ -146,9 +146,32 @@ class Expenses extends \yii\db\ActiveRecord
     {
         $this->status = self::STATUS_REJECTED;
     }
+    // public static function getTotalExpenses()
+    // {
+    //     return self::find()->sum('amount');
+    // }
+
     public static function getTotalExpenses()
     {
-        return self::find()->sum('amount');
+        return self::find()
+            ->where(['status' => self::STATUS_APPROVED])
+            ->sum('amount');
     }
+
+
+    //new
+    public static function getMonthlyExpenses($startDate, $endDate = null)
+    {
+        $query = self::find()->where(['status' => self::STATUS_APPROVED]);
+
+        if ($endDate === null) {
+            $query->andWhere(['>=', 'created_at', $startDate]);
+        } else {
+            $query->andWhere(['between', 'created_at', $startDate, $endDate]);
+        }
+
+        return $query->sum('amount');
+    }
+
     
 }

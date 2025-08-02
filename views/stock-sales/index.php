@@ -57,10 +57,18 @@ $this->params['breadcrumbs'][] = $this->title;
                         'contentOptions' => ['class' => 'fw-semibold'],
                     ],
                     [
+                        'attribute' => 'cost_price',
+                        'value' => function ($model) {
+                            return $model->stock ? $model->stock->cost_price : 'N/A';
+                        },
+                        'label' => 'Buying Price',
+                        'contentOptions'=>['class'=>'fw-semibold','style'=>'color: #004d00'],
+                    ],
+                    [
                         'attribute' => 'selling_price',
-                        'label' => 'Unit Price',
+                        'label' => 'Selling Price',
                         'format' => ['decimal', 2],
-                        'contentOptions' => ['class' => 'fw-semibold'],
+                        'contentOptions' => ['class' => 'fw-semibold','style'=>'color: #cc0000'],
                     ],
                     [
                         'attribute' => 'total_price',
@@ -68,6 +76,17 @@ $this->params['breadcrumbs'][] = $this->title;
                         'format' => ['decimal', 2],
                         'contentOptions' => ['class' => 'fw-semibold'],
                     ],
+                    [
+                        'attribute' => 'profit',
+                        'label' => 'Profit',
+                        'value' => function ($model) {
+                            $cost = $model->stock ? $model->stock->cost_price : 0;
+                            return ($model->selling_price - $cost) * $model->quantity_sold;
+                        },
+                        'format' => ['decimal', 2],
+                        'contentOptions' => ['class' => 'fw-semibold','style' => 'color: #001a4d;'],
+                    ],
+
                     [
                         'attribute' => 'employee_id',
                         'label' => 'Sold By',
@@ -77,7 +96,12 @@ $this->params['breadcrumbs'][] = $this->title;
                         'attribute' => 'payment_mode',
                         'label' => 'Payment Mode',
                         'value' => fn($model) => $model->payment_mode ?? 'N/A',
-                        'contentOptions' => ['class' => 'text-success fw-semibold'],
+                        'contentOptions' => ['class' => 'fw-semibold','style'=>'color:  #66194d;'],
+                    ],
+                     [
+                        'attribute' => 'transaction_code',
+                        'label' => 'Transaction Code',
+                        'contentOptions' => ['class' => 'fw-semibold'],
                     ],
                     [
                         'attribute' => 'selling_date',

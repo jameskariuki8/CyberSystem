@@ -11,6 +11,10 @@ use app\models\Stock;
  */
 class StockSearch extends Stock
 {
+
+    public $totalBuyingCost;
+    public $totalProfit;
+
     /**
      * {@inheritdoc}
      */

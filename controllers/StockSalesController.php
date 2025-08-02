@@ -64,6 +64,8 @@ class StockSalesController extends Controller
         $searchModel = new StockSalesSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
+        
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

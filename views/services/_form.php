@@ -27,6 +27,13 @@ use yii\helpers\ArrayHelper;
                     'placeholder' => 'Enter service name',
                 ])->label('Service Name') ?>
             </div>
+            <div class="mb-3">
+                <?= $form->field($model, 'description')->textarea([
+                    'rows'=>3,
+                    'class' => 'form-control rounded',
+                    'placeholder' => 'Describe service',
+                ]) ?>
+            </div>
 
             <div class="mb-3">
                 <?= $form->field($model, 'price')->textInput([

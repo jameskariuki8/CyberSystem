@@ -40,7 +40,8 @@ class ExpensesController extends Controller
     {
         $searchModel = new ExpensesSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-        $totalExpenses = Expenses::find()->sum('amount');
+       // $totalExpenses = Expenses::find()->sum('amount');
+       $totalExpenses = Expenses::getTotalExpenses();
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -72,8 +73,11 @@ class ExpensesController extends Controller
         $model = new Expenses();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post())) {
+                $model->status = Expenses::STATUS_PENDING; // Forcing status to pending
+                if($model->save()){
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }                
             }
         } else {
             $model->loadDefaultValues();

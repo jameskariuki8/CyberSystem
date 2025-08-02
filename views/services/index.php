@@ -37,6 +37,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 
                     'service_name',
+                    'description',
                     [
                         'attribute' => 'price',
                         'format' => ['currency', 'KES'],
@@ -49,7 +50,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     [
                         'attribute' => 'employee_id',
-                        'label' => 'Employee Name',
+                        'label' => 'Served By',
                         'value' => function ($model) {
                             return $model->employee ? $model->employee->name : 'Not Assigned';
                         },

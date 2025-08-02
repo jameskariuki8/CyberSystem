@@ -36,7 +36,7 @@ class Stock extends \yii\db\ActiveRecord
     {
         return [
             [['category', 'cost_price', 'selling_price'], 'default', 'value' => null],
-            [['item_name', 'quantity', 'description'], 'required'],
+            [['item_name', 'quantity', 'description','cost_price','selling_price'], 'required'],
             [['quantity'], 'integer'],
             [['cost_price', 'selling_price'], 'number'],
             [['added_date'], 'safe'],
@@ -55,11 +55,12 @@ class Stock extends \yii\db\ActiveRecord
             'id' => 'ID',
             'item_name' => 'Item Name',
             'category' => 'Category',
-            'quantity' => 'Quantity',
-            'cost_price' => 'Cost Price',
-            'selling_price' => 'Selling Price',
+            'description' => 'Description',
+            'quantity' => 'Quantity Stocked',
+            'cost_price' => '@Buying Price',
+            'selling_price' => '@Selling Price',
             'added_date' => 'Added Date',
-            'description' => 'Description', // new label
+             // new label
         ];
     }
 
@@ -82,6 +83,25 @@ class Stock extends \yii\db\ActiveRecord
     {
         return $this->hasMany(StockSales::class, ['stock_id' => 'id']);
     }
+        // Calculating total buying cost (initial investment for current stock)
+    public function getTotalBuyingCost()
+    {
+        return $this->quantity * $this->cost_price;
+    }
 
+        // Calculating total profit from all related sales
+    public function getTotalProfit()
+    {
+        $sales = $this->stockSales;
+        $totalProfit = 0;
+
+        foreach ($sales as $sale) {
+            $cost = $this->cost_price ?? 0;
+            $profitPerSale = ($sale->selling_price - $cost) * $sale->quantity_sold;
+            $totalProfit += $profitPerSale;
+        }
+
+        return $totalProfit;
+    }
     
 }

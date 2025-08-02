@@ -18,7 +18,7 @@ class ServicesSearch extends Services
     {
         return [
             [['id', 'employee_id'], 'integer'],
-            [['service_name', 'service_date'], 'safe'],
+            [['service_name', 'service_date','description'], 'safe'],
             [['price'], 'number'],
         ];
     }
@@ -67,6 +67,8 @@ class ServicesSearch extends Services
         ]);
 
         $query->andFilterWhere(['like', 'service_name', $this->service_name]);
+         $query->andFilterWhere(['like', 'description', $this->description]);
+
 
         return $dataProvider;
     }

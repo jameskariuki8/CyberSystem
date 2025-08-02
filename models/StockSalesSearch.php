@@ -5,12 +5,13 @@ namespace app\models;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\StockSales;
-use yii\db\Expression;
+
 /**
  * StockSalesSearch represents the model behind the search form of `app\models\StockSales`.
  */
 class StockSalesSearch extends StockSales
 {
+    public $cost_price;
     public $item_name; 
     public $stock_name; // To allow searching by stock_name from related Stock table
     /**
@@ -20,9 +21,9 @@ class StockSalesSearch extends StockSales
     {
         return [
             [['id', 'stock_id', 'quantity_sold'], 'integer'],
-            [['selling_date','item_name','description','payment_mode'], 'safe'],//include item name here
+            [['selling_date','item_name','description','payment_mode','cost_price','transaction_code'], 'safe'],//include item name here
             [['employee_id'],'string'],
-            [['selling_price','total_price'], 'number'],
+            [['selling_price','total_price','profit'], 'number'],
 
         ];
     }
@@ -59,6 +60,12 @@ class StockSalesSearch extends StockSales
             'desc' => ['stock.item_name' => SORT_DESC],
         ];
 
+        $dataProvider->sort->attributes['cost_price'] = [
+            'asc' => ['stock.cost_price' => SORT_ASC],
+            'desc' => ['stock.cost_price' => SORT_DESC],
+        ];
+
+
         $this->load($params);
 
         if (!$this->validate()) {
@@ -73,13 +80,21 @@ class StockSalesSearch extends StockSales
             'selling_price' => $this->selling_price,
             'employee_id' => $this->employee_id,
             'selling_date' => $this->selling_date,
+           
+
 
         ]);
 
         // Filter by virtual attributes
         $query->andFilterWhere(['like', 'stock.item_name', $this->item_name]);
         $query->andFilterWhere(['like', 'stock.description', $this->description]);
-        $query->andFilterWhere(['like', 'stock_sales.payment_mode', $this->payment_mode]);        
+        $query->andFilterWhere(['like', 'stock_sales.payment_mode', $this->payment_mode]);   
+        $query->andFilterWhere(['like', 'stock.cost_price', $this->cost_price]);
+        $query->andFilterWhere(['like', 'stock_sales.profit', $this->profit]);
+        $query->andFilterWhere(['like', 'stock_sales.transaction_code', $this->transaction_code]);
+
+       
+     
         
 
         if ($this->total_price) {

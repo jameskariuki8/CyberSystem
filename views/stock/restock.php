@@ -35,6 +35,21 @@ use yii\widgets\ActiveForm;
                 'placeholder' => 'Enter quantity to add'
             ]) ?>
         </div>
+        <div class="form-group mb-4">
+            <?= $form->field($model, 'cost_price')->textInput([                
+                'class' => 'form-control rounded-pill',
+                'placeholder' => 'Enter the restocking price'
+            ]) ?>
+        </div>
+
+        <div class="form-group mb-4">
+            <?= $form->field($model, 'selling_price')->textInput([                
+                'class' => 'form-control rounded-pill',
+                'placeholder' => 'Enter the selling price',
+                
+            ]) ?>
+        </div>
+        
 
         <div class="form-group text-center">
             <?= Html::submitButton('<i class="bi bi-box-arrow-in-down"></i> Restock', [
