@@ -190,12 +190,9 @@ echo Nav::widget([
     'options' => ['class' => 'navbar-nav ml-auto'],
     'items' => [
         [
-            'label' => '<div class="d-flex align-items-center"><i class="fas fa-user-circle fa-lg mr-2"></i> <span>Admin User</span></div>',
+            'label' => '<div class="d-flex align-items-center"><i class="fas fa-user-circle fa-lg mr-2"></i> <span>' . (Yii::$app->user->identity ? Html::encode(Yii::$app->user->identity->username) : 'Admin') . '</span></div>',
             'encode' => false,
             'items' => [
-                ['label' => '<i class="fas fa-user mr-2"></i> Profile', 'url' => ['#'], 'encode' => false],
-                ['label' => '<i class="fas fa-cog mr-2"></i> Settings', 'url' => ['#'], 'encode' => false],
-                '<div class="dropdown-divider"></div>',
                 ['label' => '<i class="fas fa-sign-out-alt mr-2"></i> Logout', 'url' => ['/site/logout'], 'linkOptions' => ['data-method' => 'post'], 'encode' => false],
             ],
             'dropDownOptions' => ['class' => 'dropdown-menu dropdown-menu-right animate slideIn'],
@@ -231,12 +228,7 @@ NavBar::end();
                 <a href="#" class="list-group-item list-group-item-action">
                     <i class="fas fa-chart-line text-secondary"></i> Financial Overview
                 </a>
-                <a href="#" class="list-group-item list-group-item-action">
-                    <i class="fas fa-cogs text-dark"></i> System Settings
-                </a>
-                <a href="#" class="list-group-item list-group-item-action">
-                    <i class="fas fa-bell text-purple"></i> Notifications
-                </a>
+                
             </div>
             
             <!-- Quick Stats Card -->
@@ -245,17 +237,25 @@ NavBar::end();
                     <h6 class="mb-0 font-weight-bold"><i class="fas fa-chart-pie mr-2"></i>Quick Stats</h6>
                 </div>
                 <div class="card-body">
+                    <?php
+                    // Get quick stats from all databases
+                    $quickStats = $this->context->getQuickStats();
+                    ?>
                     <div class="d-flex justify-content-between mb-3">
-                        <span>Users</span>
-                        <span class="badge badge-primary">1,234</span>
+                        <span>Total Users</span>
+                        <span class="badge badge-primary"><?= number_format($quickStats['totalUsers']) ?></span>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
-                        <span>Active Jobs</span>
-                        <span class="badge badge-success">56</span>
+                        <span>Total Admins</span>
+                        <span class="badge badge-success"><?= number_format($quickStats['totalAdmins']) ?></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Active Users</span>
+                        <span class="badge badge-info"><?= number_format($quickStats['activeUsers']) ?></span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span>Pending</span>
-                        <span class="badge badge-warning">12</span>
+                        <span>Databases</span>
+                        <span class="badge badge-warning"><?= number_format($quickStats['totalDatabases']) ?></span>
                     </div>
                 </div>
             </div>

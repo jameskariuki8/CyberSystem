@@ -1,4 +1,7 @@
 <?php
+use yii\helpers\Html;
+use yii\helpers\Url;
+
 $this->title = 'Admin Dashboard';
 ?>
 
@@ -8,7 +11,7 @@ $this->title = 'Admin Dashboard';
     </div>
     <div class="card-body">
         <div class="alert alert-info border-0 shadow-sm">
-            <i class="fas fa-info-circle mr-2"></i> Welcome back, Admin! You have <strong>5 new notifications</strong> and <strong>3 pending tasks</strong> to review.
+            <i class="fas fa-info-circle mr-2"></i> Welcome back, Admin! 
         </div>
         
         <div class="row mt-4">
@@ -18,12 +21,14 @@ $this->title = 'Admin Dashboard';
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="text-uppercase">Total Users</h6>
-                                <h2 class="mb-0">1,234</h2>
+                                <h2 class="mb-0"><?= number_format($stats['totalUsers']) ?></h2>
                             </div>
                             <i class="fas fa-users fa-3x opacity-50"></i>
                         </div>
                         <div class="mt-3">
-                            <span class="badge bg-white text-primary">+12% this month</span>
+                            <span class="badge bg-white text-primary">
+                                <?= $stats['userPercentageChange'] >= 0 ? '+' : '' ?><?= $stats['userPercentageChange'] ?>% this month
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -34,13 +39,15 @@ $this->title = 'Admin Dashboard';
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <h6 class="text-uppercase">Active Jobs</h6>
-                                <h2 class="mb-0">56</h2>
+                                <h6 class="text-uppercase">Total Admins</h6>
+                                <h2 class="mb-0"><?= number_format($stats['totalAdmins']) ?></h2>
                             </div>
                             <i class="fas fa-briefcase fa-3x opacity-50"></i>
                         </div>
                         <div class="mt-3">
-                            <span class="badge bg-white text-success">+5% this week</span>
+                            <span class="badge bg-white text-success">
+                                <?= $stats['adminPercentageChange'] >= 0 ? '+' : '' ?><?= $stats['adminPercentageChange'] ?>% this month
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -51,30 +58,30 @@ $this->title = 'Admin Dashboard';
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <h6 class="text-uppercase">Pending Tasks</h6>
-                                <h2 class="mb-0">23</h2>
+                                <h6 class="text-uppercase">New Users (This Month)</h6>
+                                <h2 class="mb-0"><?= number_format($stats['currentMonthUsers']) ?></h2>
                             </div>
-                            <i class="fas fa-clock fa-3x opacity-50"></i>
+                            <i class="fas fa-user-plus fa-3x opacity-50"></i>
                         </div>
                         <div class="mt-3">
-                            <span class="badge bg-white text-warning">-3% this week</span>
+                            <span class="badge bg-white text-warning">Current Month</span>
                         </div>
                     </div>
                 </div>
             </div>
             
             <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card bg-danger text-white h-100 border-0">
+                <div class="card bg-info text-white h-100 border-0">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <h6 class="text-uppercase">Revenue</h6>
-                                <h2 class="mb-0">$45K</h2>
+                                <h6 class="text-uppercase">New Admins (This Month)</h6>
+                                <h2 class="mb-0"><?= number_format($stats['currentMonthAdmins']) ?></h2>
                             </div>
-                            <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                            <i class="fas fa-user-shield fa-3x opacity-50"></i>
                         </div>
                         <div class="mt-3">
-                            <span class="badge bg-white text-danger">+18% this month</span>
+                            <span class="badge bg-white text-info">Current Month</span>
                         </div>
                     </div>
                 </div>
@@ -89,64 +96,67 @@ $this->title = 'Admin Dashboard';
         <h5 class="mb-0"><i class="fas fa-history mr-2"></i>Recent Activity</h5>
     </div>
     <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="thead-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Action</th>
-                        <th>User</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>#1234</td>
-                        <td>User Creation</td>
-                        <td>john.doe</td>
-                        <td>2 minutes ago</td>
-                        <td><span class="badge badge-success">Completed</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1233</td>
-                        <td>Job Assignment</td>
-                        <td>jane.smith</td>
-                        <td>15 minutes ago</td>
-                        <td><span class="badge badge-warning">Pending</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1232</td>
-                        <td>Database Update</td>
-                        <td>system</td>
-                        <td>1 hour ago</td>
-                        <td><span class="badge badge-success">Completed</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1231</td>
-                        <td>Payment Processed</td>
-                        <td>mike.jones</td>
-                        <td>3 hours ago</td>
-                        <td><span class="badge badge-success">Completed</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <?php if (!empty($recentActivities)): ?>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Action</th>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Database</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($recentActivities as $activity): ?>
+                            <tr>
+                                <td>#<?= $activity['id'] ?></td>
+                                <td><?= Html::encode($activity['action']) ?></td>
+                                <td>
+                                    <strong><?= Html::encode($activity['user']) ?></strong>
+                                    <br><small class="text-muted"><?= Html::encode($activity['email']) ?></small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-<?= $activity['role'] === 'admin' ? 'primary' : ($activity['role'] === 'staff' ? 'info' : 'secondary') ?>">
+                                        <?= ucfirst($activity['role']) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <code><?= Html::encode($activity['database']) ?></code>
+                                </td>
+                                <td><?= Yii::$app->formatter->asRelativeTime($activity['time']) ?></td>
+                                <td>
+                                    <span class="badge badge-<?= $activity['status'] === 'Completed' ? 'success' : 'warning' ?>">
+                                        <?= $activity['status'] ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="<?= Url::to(['admin/edit-user', 'id' => $activity['id'], 'db' => $activity['database']]) ?>" 
+                                       class="btn btn-sm btn-outline-primary" title="View User">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="text-center py-4">
+                <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No Recent Activities</h5>
+                <p class="text-muted">No user activities found in the last 3 hours.</p>
+            </div>
+        <?php endif; ?>
+        
         <div class="text-center mt-3">
-            <button class="btn btn-primary">View All Activities</button>
+            <a href="<?= Url::to(['admin/manage']) ?>" class="btn btn-primary">
+                <i class="fas fa-list mr-2"></i>View All Activities
+            </a>
         </div>
     </div>
 </div>

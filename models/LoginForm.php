@@ -74,6 +74,13 @@ class LoginForm extends Model
             $user = $this->getUser();
             if (!$user || !$user->validatePassword($this->password)) {
                 $this->addError($attribute, 'Incorrect username or password.');
+                return;
+            }
+            
+            // Check if user is disabled (for admin and staff roles)
+            if (in_array($this->role, ['admin', 'staff']) && $user->status === Users::STATUS_INACTIVE) {
+                $this->addError($attribute, 'Make payments to access your system.');
+                return;
             }
         }
     }

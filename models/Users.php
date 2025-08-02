@@ -70,6 +70,7 @@ class Users extends \yii\db\ActiveRecord implements IdentityInterface
             'created_at' => 'Created At',
             'role' => 'Role',
             'auth_key' => 'Auth Key',
+            'status' => 'Status',
         ];
     }
 
