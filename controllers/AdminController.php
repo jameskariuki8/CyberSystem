@@ -18,7 +18,7 @@ class AdminController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'create', 'manage', 'edit-user', 'toggle-user-status', 'delete-user', 'database-management', 'get-database-tables', 'get-table-columns', 'insert-data', 'update-data', 'delete-data', 'view-data', 'test-database-connection'], // actions to protect
+                'only' => ['index', 'create', 'manage', 'edit-user', 'toggle-user-status', 'delete-user', 'database-management', 'get-database-tables', 'get-table-columns', 'get-field-metadata', 'insert-data', 'update-data', 'delete-data', 'view-data', 'test-database-connection', 'debug-admin-creation'], // actions to protect
                 'rules' => [
                     [
                         'allow' => true,
@@ -135,55 +135,26 @@ class AdminController extends Controller
 
     private function getRecentActivities()
     {
-        $activities = [];
-        
         try {
-            // Get all databases
-            $dbList = Yii::$app->db->createCommand("SHOW DATABASES LIKE 'db_%'")->queryColumn();
-            $dbList[] = 'cms'; // Include main database
+            // Clean up old logs first
+            \app\models\ActivityLog::cleanupOldLogs();
             
-            foreach ($dbList as $dbName) {
-                try {
-                    $db = new \yii\db\Connection([
-                        'dsn' => "mysql:host=localhost;dbname=$dbName",
-                        'username' => Yii::$app->db->username,
-                        'password' => Yii::$app->db->password,
-                        'charset' => 'utf8mb4',
-                    ]);
-                    $db->open();
-                    
-                    // Get recent user activities (created in last 3 hours)
-                    $recentUsers = $db->createCommand("
-                        SELECT id, username, email, role, created_at, status 
-                        FROM users 
-                        WHERE created_at >= DATE_SUB(NOW(), INTERVAL 3 HOUR)
-                        ORDER BY created_at DESC
-                        LIMIT 10
-                    ")->queryAll();
-                    
-                    foreach ($recentUsers as $user) {
-                        $activities[] = [
-                            'id' => $user['id'],
-                            'action' => 'User Created',
-                            'user' => $user['username'],
-                            'time' => $user['created_at'],
-                            'status' => $user['status'] === 'active' ? 'Completed' : 'Pending',
-                            'database' => $dbName,
-                            'role' => $user['role'],
-                            'email' => $user['email']
-                        ];
-                    }
-                    
-                    $db->close();
-                } catch (\Exception $e) {
-                    continue;
-                }
+            // Get recent activities from the activity log
+            $recentActivities = \app\models\ActivityLog::getRecentActivities(10);
+            
+            $activities = [];
+            foreach ($recentActivities as $activity) {
+                $activities[] = [
+                    'id' => $activity['id'],
+                    'action' => $activity['action'],
+                    'user' => $activity['username'] ?? 'System',
+                    'time' => $activity['created_at'],
+                    'status' => $activity['status'] === 'success' ? 'Completed' : ($activity['status'] === 'error' ? 'Failed' : 'Warning'),
+                    'database' => $activity['database_name'] ?? 'System',
+                    'role' => $activity['role'] ?? 'system',
+                    'email' => $activity['email'] ?? ''
+                ];
             }
-            
-            // Sort by time (most recent first)
-            usort($activities, function($a, $b) {
-                return strtotime($b['time']) - strtotime($a['time']);
-            });
             
             // Return only the 4 most recent activities
             return array_slice($activities, 0, 4);
@@ -201,16 +172,23 @@ class AdminController extends Controller
 
     if ($model->load(Yii::$app->request->post()) && $model->save()) {
         $dbName = 'db_' . strtolower($model->username); // e.g., db_john
+        
+        Yii::info("Starting admin creation process for user: {$model->username}, database: $dbName");
 
         try {
             // 1. Create the new database
             Yii::$app->db->createCommand("CREATE DATABASE IF NOT EXISTS `$dbName`")->execute();
+            Yii::info("Database created successfully: $dbName");
 
-            // 2. Load schema.sql
-            $schemaFile = Yii::getAlias('@app/sql/schema.sql');
+            // 2. Load clean schema.sql
+            $schemaFile = Yii::getAlias('@app/sql/schema_clean.sql');
             if (!file_exists($schemaFile)) {
-                Yii::$app->session->setFlash('error', 'Schema file not found.');
-                return $this->redirect(['index']);
+                // Fallback to original schema file
+                $schemaFile = Yii::getAlias('@app/sql/schema.sql');
+                if (!file_exists($schemaFile)) {
+                    Yii::$app->session->setFlash('error', 'Schema file not found.');
+                    return $this->redirect(['index']);
+                }
             }
 
             $sql = file_get_contents($schemaFile);
@@ -223,23 +201,89 @@ class AdminController extends Controller
                 'charset' => 'utf8mb4',
             ]);
             $newDb->open();
-            $newDb->createCommand($sql)->execute();
+            
+            // Import schema with better error handling
+            try {
+                // Split SQL into individual statements and execute them separately
+                $statements = array_filter(array_map('trim', explode(';', $sql)));
+                
+                foreach ($statements as $statement) {
+                    $statement = trim($statement);
+                    if (!empty($statement) && !preg_match('/^--/', $statement)) {
+                        try {
+                            $newDb->createCommand($statement)->execute();
+                        } catch (\Exception $e) {
+                            // Log the error but continue with other statements
+                            Yii::warning("Failed to execute statement: " . substr($statement, 0, 100) . "... Error: " . $e->getMessage());
+                        }
+                    }
+                }
+                Yii::info("Schema imported successfully for database: $dbName");
+            } catch (\Exception $e) {
+                Yii::error("Schema import failed for database $dbName: " . $e->getMessage());
+                throw $e;
+            }
 
-            $newDb->createCommand()->insert('users', [
-                'username' => $model->username,
-                'password' => $model->password,
-                'email' => $model->email,
-                'created_at' => date('Y-m-d H:i:s'),
-                'role' => 'admin',
-                'auth_key' => Yii::$app->security->generateRandomString(),
-                'status' => 'active',
-            ])->execute();
+            // Check if users table exists before trying to insert
+            try {
+                $tables = $newDb->createCommand("SHOW TABLES")->queryColumn();
+                Yii::info("Tables in database $dbName: " . implode(', ', $tables));
+                
+                if (!in_array('users', $tables)) {
+                    throw new \Exception("Users table not found in database $dbName. Available tables: " . implode(', ', $tables));
+                }
+                
+                // Check users table structure
+                $columns = $newDb->createCommand("DESCRIBE users")->queryAll();
+                Yii::info("Users table columns: " . json_encode(array_column($columns, 'Field')));
+                
+            } catch (\Exception $e) {
+                Yii::error("Database verification failed: " . $e->getMessage());
+                throw $e;
+            }
+            
+            // Insert admin user with better error handling
+            try {
+                $insertResult = $newDb->createCommand()->insert('users', [
+                    'username' => $model->username,
+                    'password' => $model->password,
+                    'email' => $model->email,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'role' => 'admin',
+                    'auth_key' => Yii::$app->security->generateRandomString(),
+                    'status' => 'active',
+                ])->execute();
+                
+                Yii::info("Admin user inserted successfully in database $dbName. Insert ID: " . $newDb->getLastInsertID());
+            } catch (\Exception $e) {
+                Yii::error("Failed to insert admin user in database $dbName: " . $e->getMessage());
+                throw $e;
+            }
 
             Yii::$app->session->setFlash('success', "Admin created and database `$dbName` initialized.");
+            
+            // Log the activity
+            \app\models\ActivityLog::log('Admin Created', [
+                'username' => $model->username,
+                'email' => $model->email,
+                'role' => $model->role,
+                'database_name' => $dbName,
+                'details' => "Admin user created with database $dbName"
+            ]);
 
         } catch (\Throwable $e) {
             Yii::error($e->getMessage());
             Yii::$app->session->setFlash('error', 'Admin created, but database setup failed: ' . $e->getMessage());
+            
+            // Log the error
+            \app\models\ActivityLog::log('Admin Creation Failed', [
+                'username' => $model->username,
+                'email' => $model->email,
+                'role' => $model->role,
+                'database_name' => $dbName,
+                'details' => 'Database setup failed: ' . $e->getMessage(),
+                'status' => \app\models\ActivityLog::STATUS_ERROR
+            ]);
         }
 
         return $this->redirect(['index']);
@@ -306,6 +350,104 @@ class AdminController extends Controller
         return $this->render('manage', ['dataProvider' => $dataProvider]);
     }
 
+    /**
+     * Debug action to test admin creation process
+     */
+    public function actionDebugAdminCreation()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        try {
+            $testDbName = 'db_debug_test_' . time();
+            
+            // 1. Create test database
+            Yii::$app->db->createCommand("CREATE DATABASE IF NOT EXISTS `$testDbName`")->execute();
+            
+            // 2. Load schema
+            $schemaFile = Yii::getAlias('@app/sql/schema_clean.sql');
+            if (!file_exists($schemaFile)) {
+                $schemaFile = Yii::getAlias('@app/sql/schema.sql');
+            }
+            
+            $sql = file_get_contents($schemaFile);
+            
+            // 3. Connect and import schema
+            $newDb = new \yii\db\Connection([
+                'dsn' => "mysql:host=localhost;dbname=$testDbName",
+                'username' => Yii::$app->db->username,
+                'password' => Yii::$app->db->password,
+                'charset' => 'utf8mb4',
+            ]);
+            $newDb->open();
+            
+            // Import schema
+            $statements = array_filter(array_map('trim', explode(';', $sql)));
+            $successfulStatements = 0;
+            $failedStatements = 0;
+            
+            foreach ($statements as $statement) {
+                $statement = trim($statement);
+                if (!empty($statement) && !preg_match('/^--/', $statement)) {
+                    try {
+                        $newDb->createCommand($statement)->execute();
+                        $successfulStatements++;
+                    } catch (\Exception $e) {
+                        $failedStatements++;
+                        Yii::warning("Failed statement: " . substr($statement, 0, 100) . "... Error: " . $e->getMessage());
+                    }
+                }
+            }
+            
+            // Check tables
+            $tables = $newDb->createCommand("SHOW TABLES")->queryColumn();
+            
+            // Try to insert test user
+            $testUserInserted = false;
+            $insertError = null;
+            
+            if (in_array('users', $tables)) {
+                try {
+                    $newDb->createCommand()->insert('users', [
+                        'username' => 'testadmin',
+                        'password' => 'testpassword',
+                        'email' => 'test@example.com',
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'role' => 'admin',
+                        'auth_key' => Yii::$app->security->generateRandomString(),
+                        'status' => 'active',
+                    ])->execute();
+                    $testUserInserted = true;
+                } catch (\Exception $e) {
+                    $insertError = $e->getMessage();
+                }
+            }
+            
+            $newDb->close();
+            
+            // Clean up
+            Yii::$app->db->createCommand("DROP DATABASE IF EXISTS `$testDbName`")->execute();
+            
+            return [
+                'success' => true,
+                'database_created' => true,
+                'schema_file' => $schemaFile,
+                'successful_statements' => $successfulStatements,
+                'failed_statements' => $failedStatements,
+                'tables_created' => $tables,
+                'users_table_exists' => in_array('users', $tables),
+                'test_user_inserted' => $testUserInserted,
+                'insert_error' => $insertError
+            ];
+            
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ];
+        }
+    }
+
     public function actionEditUser($id, $db)
     {
         // Connect to the specific database
@@ -360,6 +502,12 @@ class AdminController extends Controller
         $statusText = $newStatus === Users::STATUS_ACTIVE ? 'enabled' : 'disabled';
         Yii::$app->session->setFlash('success', "User has been $statusText successfully.");
         
+        // Log the activity
+        \app\models\ActivityLog::log('User Status Toggled', [
+            'database_name' => $db,
+            'details' => "User ID $id status changed to $newStatus"
+        ]);
+        
         return $this->redirect(['manage']);
     }
 
@@ -379,6 +527,13 @@ class AdminController extends Controller
         $dbConnection->createCommand()->delete('users', ['id' => $id])->execute();
         
         Yii::$app->session->setFlash('success', "User '{$user['username']}' has been deleted successfully.");
+        
+        // Log the activity
+        \app\models\ActivityLog::log('User Deleted', [
+            'username' => $user['username'],
+            'database_name' => $db,
+            'details' => "User '{$user['username']}' deleted from database $db"
+        ]);
         
         return $this->redirect(['manage']);
     }
@@ -549,8 +704,21 @@ class AdminController extends Controller
             $lastInsertId = $dbConnection->getLastInsertID();
             $dbConnection->close();
             
+            // Log the activity
+            \app\models\ActivityLog::log('Data Inserted', [
+                'database_name' => $database,
+                'details' => "Inserted data into table '$table' with ID $lastInsertId"
+            ]);
+            
             return ['success' => true, 'message' => 'Data inserted successfully', 'id' => $lastInsertId];
         } catch (\Exception $e) {
+            // Log the error
+            \app\models\ActivityLog::log('Data Insert Failed', [
+                'database_name' => $database,
+                'details' => "Failed to insert data into table '$table': " . $e->getMessage(),
+                'status' => \app\models\ActivityLog::STATUS_ERROR
+            ]);
+            
             return ['error' => 'Error inserting data: ' . $e->getMessage()];
         }
     }
@@ -575,8 +743,21 @@ class AdminController extends Controller
             $result = $dbConnection->createCommand()->update($table, $data, $condition)->execute();
             $dbConnection->close();
             
+            // Log the activity
+            \app\models\ActivityLog::log('Data Updated', [
+                'database_name' => $database,
+                'details' => "Updated data in table '$table', affected rows: $result"
+            ]);
+            
             return ['success' => true, 'message' => 'Data updated successfully', 'affected_rows' => $result];
         } catch (\Exception $e) {
+            // Log the error
+            \app\models\ActivityLog::log('Data Update Failed', [
+                'database_name' => $database,
+                'details' => "Failed to update data in table '$table': " . $e->getMessage(),
+                'status' => \app\models\ActivityLog::STATUS_ERROR
+            ]);
+            
             return ['error' => 'Error updating data: ' . $e->getMessage()];
         }
     }
@@ -600,8 +781,21 @@ class AdminController extends Controller
             $result = $dbConnection->createCommand()->delete($table, $condition)->execute();
             $dbConnection->close();
             
+            // Log the activity
+            \app\models\ActivityLog::log('Data Deleted', [
+                'database_name' => $database,
+                'details' => "Deleted data from table '$table', affected rows: $result"
+            ]);
+            
             return ['success' => true, 'message' => 'Data deleted successfully', 'affected_rows' => $result];
         } catch (\Exception $e) {
+            // Log the error
+            \app\models\ActivityLog::log('Data Delete Failed', [
+                'database_name' => $database,
+                'details' => "Failed to delete data from table '$table': " . $e->getMessage(),
+                'status' => \app\models\ActivityLog::STATUS_ERROR
+            ]);
+            
             return ['error' => 'Error deleting data: ' . $e->getMessage()];
         }
     }
@@ -675,6 +869,98 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             Yii::error("Failed to connect to database $database: " . $e->getMessage());
             return ['error' => 'Failed to connect to database: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionGetFieldMetadata()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->get('database');
+        $table = Yii::$app->request->get('table');
+        
+        if (!$database || !$table) {
+            return ['error' => 'Database and table names are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            // Get column information
+            $columns = $dbConnection->createCommand("DESCRIBE `$table`")->queryAll();
+            
+            // Get enum values if any
+            $enumValues = [];
+            foreach ($columns as $column) {
+                if (strpos($column['Type'], 'enum') === 0) {
+                    // Extract enum values
+                    preg_match('/enum\((.*)\)/', $column['Type'], $matches);
+                    if (isset($matches[1])) {
+                        $values = str_getcsv($matches[1], ',', "'");
+                        $enumValues[$column['Field']] = $values;
+                    }
+                }
+            }
+            
+            // Define auto-fill fields based on table
+            $autoFillFields = [];
+            $hiddenFields = [];
+            
+            if ($table === 'users') {
+                $autoFillFields = [
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'auth_key' => Yii::$app->security->generateRandomString(),
+                    'status' => 'active'
+                ];
+                $hiddenFields = ['id']; // Hide auto-increment fields
+            } elseif ($table === 'employees') {
+                $autoFillFields = [
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'stock') {
+                $autoFillFields = [
+                    'added_date' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'stock_restock_log') {
+                $autoFillFields = [
+                    'restocked_at' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'stock_sales') {
+                $autoFillFields = [
+                    'selling_date' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'expenses') {
+                $autoFillFields = [
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'reports') {
+                $autoFillFields = [
+                    'generated_at' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            } elseif ($table === 'services') {
+                $autoFillFields = [
+                    'service_date' => date('Y-m-d H:i:s')
+                ];
+                $hiddenFields = ['id'];
+            }
+            
+            $dbConnection->close();
+            
+            return [
+                'columns' => $columns,
+                'enumValues' => $enumValues,
+                'autoFillFields' => $autoFillFields,
+                'hiddenFields' => $hiddenFields
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Error fetching field metadata: ' . $e->getMessage()];
         }
     }
     

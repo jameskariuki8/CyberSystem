@@ -185,6 +185,32 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
     color: #495057;
 }
 
+.field-group input[readonly] {
+    background-color: #e9ecef;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
+.field-group select {
+    background-color: #fff;
+}
+
+.field-group select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.auto-filled-field {
+    background-color: #d4edda !important;
+    border-color: #c3e6cb !important;
+}
+
+.auto-filled-field:focus {
+    background-color: #d4edda !important;
+    border-color: #c3e6cb !important;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+}
+
 .alert {
     border-radius: 8px;
     border: none;
@@ -220,6 +246,10 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
     let currentData = [];
     let currentPage = 0;
     let pageSize = 10;
+    let fieldMetadata = {};
+    let autoFillFields = {};
+    let hiddenFields = [];
+    let enumValues = {};
 
     $(document).ready(function() {
         // Database selection
@@ -381,13 +411,13 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
     function loadColumns() {
         console.log('Loading columns for table:', currentTable, 'in database:', currentDatabase);
         
-        $.get('<?= Url::to(['admin/get-table-columns']) ?>', {
+        $.get('<?= Url::to(['admin/get-field-metadata']) ?>', {
             database: currentDatabase,
             table: currentTable,
             <?= Yii::$app->request->csrfParam ?>: '<?= Yii::$app->request->csrfToken ?>'
         })
         .done(function(response) {
-            console.log('Columns response:', response);
+            console.log('Field metadata response:', response);
             
             if (response.error) {
                 showAlert('error', response.error);
@@ -395,33 +425,110 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
             }
             
             if (!response.columns || !Array.isArray(response.columns)) {
-                showAlert('error', 'Invalid columns response format from server');
+                showAlert('error', 'Invalid field metadata response format from server');
                 return;
             }
             
             currentColumns = response.columns;
-            console.log('Columns loaded successfully:', currentColumns.length, 'columns');
+            fieldMetadata = response;
+            autoFillFields = response.autoFillFields || {};
+            hiddenFields = response.hiddenFields || [];
+            enumValues = response.enumValues || {};
+            
+            console.log('Field metadata loaded successfully:', currentColumns.length, 'columns');
+            console.log('Auto-fill fields:', autoFillFields);
+            console.log('Hidden fields:', hiddenFields);
+            console.log('Enum values:', enumValues);
         })
         .fail(function(xhr, status, error) {
-            console.error('Failed to load columns:', status, error);
+            console.error('Failed to load field metadata:', status, error);
             console.error('Response:', xhr.responseText);
-            showAlert('error', 'Failed to load columns: ' + error);
+            showAlert('error', 'Failed to load field metadata: ' + error);
         });
     }
 
     function generateInsertFields() {
         let html = '';
         currentColumns.forEach(function(column) {
-            if (column.Key !== 'PRI' || column.Extra !== 'auto_increment') {
-                html += `
+            // Skip hidden fields
+            if (hiddenFields.includes(column.Field)) {
+                return;
+            }
+            
+            // Skip auto-increment primary keys
+            if (column.Key === 'PRI' && column.Extra === 'auto_increment') {
+                return;
+            }
+            
+            let fieldHtml = '';
+            let fieldType = 'text';
+            let fieldValue = '';
+            let isRequired = column.Null === 'NO' && !autoFillFields[column.Field];
+            let isReadonly = false;
+            
+            // Check if this field should be auto-filled
+            if (autoFillFields[column.Field]) {
+                fieldValue = autoFillFields[column.Field];
+                isReadonly = true;
+                fieldType = 'text';
+            }
+            
+            // Check if this field has enum values (dropdown)
+            if (enumValues[column.Field]) {
+                fieldHtml = `
                     <div class="field-group">
                         <label for="insert_${column.Field}">${column.Field}</label>
-                        <input type="text" class="form-control" id="insert_${column.Field}" name="${column.Field}" 
-                               placeholder="Enter ${column.Field}" ${column.Null === 'NO' ? 'required' : ''}>
-                        <small class="text-muted">Type: ${column.Type} ${column.Null === 'NO' ? '(Required)' : '(Optional)'}</small>
+                        <select class="form-control" id="insert_${column.Field}" name="${column.Field}" ${isRequired ? 'required' : ''}>
+                            <option value="">Select ${column.Field}...</option>
+                            ${enumValues[column.Field].map(value => `<option value="${value}">${value}</option>`).join('')}
+                        </select>
+                        <small class="text-muted">Type: ${column.Type} ${isRequired ? '(Required)' : '(Optional)'}</small>
                     </div>
                 `;
+            } else {
+                // Determine input type based on column type
+                if (column.Type.includes('int') || column.Type.includes('decimal') || column.Type.includes('float')) {
+                    fieldType = 'number';
+                } else if (column.Type.includes('date')) {
+                    fieldType = 'date';
+                } else if (column.Type.includes('datetime') || column.Type.includes('timestamp')) {
+                    fieldType = 'datetime-local';
+                } else if (column.Type.includes('text')) {
+                    fieldType = 'textarea';
+                }
+                
+                if (fieldType === 'textarea') {
+                    let textareaClass = 'form-control';
+                    if (isReadonly) {
+                        textareaClass += ' auto-filled-field';
+                    }
+                    
+                    fieldHtml = `
+                        <div class="field-group">
+                            <label for="insert_${column.Field}">${column.Field}</label>
+                            <textarea class="${textareaClass}" id="insert_${column.Field}" name="${column.Field}" 
+                                      placeholder="Enter ${column.Field}" ${isRequired ? 'required' : ''} ${isReadonly ? 'readonly' : ''}>${fieldValue}</textarea>
+                            <small class="text-muted">Type: ${column.Type} ${isRequired ? '(Required)' : '(Optional)'} ${isReadonly ? '(Auto-filled)' : ''}</small>
+                        </div>
+                    `;
+                } else {
+                    let inputClass = 'form-control';
+                    if (isReadonly) {
+                        inputClass += ' auto-filled-field';
+                    }
+                    
+                    fieldHtml = `
+                        <div class="field-group">
+                            <label for="insert_${column.Field}">${column.Field}</label>
+                            <input type="${fieldType}" class="${inputClass}" id="insert_${column.Field}" name="${column.Field}" 
+                                   value="${fieldValue}" placeholder="Enter ${column.Field}" ${isRequired ? 'required' : ''} ${isReadonly ? 'readonly' : ''}>
+                            <small class="text-muted">Type: ${column.Type} ${isRequired ? '(Required)' : '(Optional)'} ${isReadonly ? '(Auto-filled)' : ''}</small>
+                        </div>
+                    `;
+                }
             }
+            
+            html += fieldHtml;
         });
         $('#insertFields').html(html);
     }
@@ -430,22 +537,57 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
         // Condition fields
         let conditionHtml = '';
         currentColumns.forEach(function(column) {
-            conditionHtml += `
-                <div class="field-group">
-                    <label for="condition_${column.Field}">${column.Field}</label>
-                    <input type="text" class="form-control" id="condition_${column.Field}" name="condition_${column.Field}" 
-                           placeholder="Enter ${column.Field} value">
-                    <small class="text-muted">Use this field in WHERE condition</small>
-                </div>
-            `;
+            if (hiddenFields.includes(column.Field)) {
+                return;
+            }
+            
+            let fieldHtml = '';
+            if (enumValues[column.Field]) {
+                fieldHtml = `
+                    <div class="field-group">
+                        <label for="condition_${column.Field}">${column.Field}</label>
+                        <select class="form-control" id="condition_${column.Field}" name="condition_${column.Field}">
+                            <option value="">Select ${column.Field}...</option>
+                            ${enumValues[column.Field].map(value => `<option value="${value}">${value}</option>`).join('')}
+                        </select>
+                        <small class="text-muted">Use this field in WHERE condition</small>
+                    </div>
+                `;
+            } else {
+                fieldHtml = `
+                    <div class="field-group">
+                        <label for="condition_${column.Field}">${column.Field}</label>
+                        <input type="text" class="form-control" id="condition_${column.Field}" name="condition_${column.Field}" 
+                               placeholder="Enter ${column.Field} value">
+                        <small class="text-muted">Use this field in WHERE condition</small>
+                    </div>
+                `;
+            }
+            conditionHtml += fieldHtml;
         });
         $('#updateConditionFields').html(conditionHtml);
 
         // Value fields
         let valueHtml = '';
         currentColumns.forEach(function(column) {
-            if (column.Key !== 'PRI') {
-                valueHtml += `
+            if (column.Key === 'PRI' || hiddenFields.includes(column.Field)) {
+                return;
+            }
+            
+            let fieldHtml = '';
+            if (enumValues[column.Field]) {
+                fieldHtml = `
+                    <div class="field-group">
+                        <label for="update_${column.Field}">${column.Field}</label>
+                        <select class="form-control" id="update_${column.Field}" name="update_${column.Field}">
+                            <option value="">Select ${column.Field}...</option>
+                            ${enumValues[column.Field].map(value => `<option value="${value}">${value}</option>`).join('')}
+                        </select>
+                        <small class="text-muted">New value for ${column.Field}</small>
+                    </div>
+                `;
+            } else {
+                fieldHtml = `
                     <div class="field-group">
                         <label for="update_${column.Field}">${column.Field}</label>
                         <input type="text" class="form-control" id="update_${column.Field}" name="update_${column.Field}" 
@@ -454,6 +596,7 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
                     </div>
                 `;
             }
+            valueHtml += fieldHtml;
         });
         $('#updateValueFields').html(valueHtml);
     }
@@ -461,28 +604,64 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
     function generateDeleteFields() {
         let html = '';
         currentColumns.forEach(function(column) {
-            html += `
-                <div class="field-group">
-                    <label for="delete_${column.Field}">${column.Field}</label>
-                    <input type="text" class="form-control" id="delete_${column.Field}" name="delete_${column.Field}" 
-                           placeholder="Enter ${column.Field} value">
-                    <small class="text-muted">Use this field in WHERE condition</small>
-                </div>
-            `;
+            if (hiddenFields.includes(column.Field)) {
+                return;
+            }
+            
+            let fieldHtml = '';
+            if (enumValues[column.Field]) {
+                fieldHtml = `
+                    <div class="field-group">
+                        <label for="delete_${column.Field}">${column.Field}</label>
+                        <select class="form-control" id="delete_${column.Field}" name="delete_${column.Field}">
+                            <option value="">Select ${column.Field}...</option>
+                            ${enumValues[column.Field].map(value => `<option value="${value}">${value}</option>`).join('')}
+                        </select>
+                        <small class="text-muted">Use this field in WHERE condition</small>
+                    </div>
+                `;
+            } else {
+                fieldHtml = `
+                    <div class="field-group">
+                        <label for="delete_${column.Field}">${column.Field}</label>
+                        <input type="text" class="form-control" id="delete_${column.Field}" name="delete_${column.Field}" 
+                               placeholder="Enter ${column.Field} value">
+                        <small class="text-muted">Use this field in WHERE condition</small>
+                    </div>
+                `;
+            }
+            html += fieldHtml;
         });
         $('#deleteConditionFields').html(html);
     }
 
     function insertData() {
         const data = {};
+        
+        // Add auto-filled fields
+        Object.keys(autoFillFields).forEach(function(field) {
+            data[field] = autoFillFields[field];
+        });
+        
+        // Add user-provided fields
         currentColumns.forEach(function(column) {
-            if (column.Key !== 'PRI' || column.Extra !== 'auto_increment') {
-                const value = $(`#insert_${column.Field}`).val();
-                if (value !== '') {
-                    data[column.Field] = value;
-                }
+            // Skip hidden fields and auto-increment primary keys
+            if (hiddenFields.includes(column.Field) || (column.Key === 'PRI' && column.Extra === 'auto_increment')) {
+                return;
+            }
+            
+            // Skip auto-filled fields as they're already added
+            if (autoFillFields[column.Field]) {
+                return;
+            }
+            
+            const value = $(`#insert_${column.Field}`).val();
+            if (value !== '') {
+                data[column.Field] = value;
             }
         });
+
+        console.log('Inserting data:', data);
 
         $.post('<?= Url::to(['admin/insert-data']) ?>', {
             database: currentDatabase,

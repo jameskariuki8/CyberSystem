@@ -9,8 +9,13 @@ $this->title = 'Login';
 <html lang="<?= Yii::$app->language ?>">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
+
+    <!-- Favicon / Tab Logo -->
+    <link rel="icon" type="image/png" href="<?= Yii::getAlias('@web') ?>/images/logo.png">
+
     <?php $this->head() ?>
     <style>
         body {

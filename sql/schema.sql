@@ -9,14 +9,20 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 -- Table structure for table `cyber_services`
 
-DROP TABLE IF EXISTS `cyber_services`;
-CREATE TABLE `cyber_services` (
+DROP TABLE IF EXISTS `services`;
+CREATE TABLE `services` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `service_name` varchar(255) NOT NULL,
-  `amount` decimal(10,2) NOT NULL,
-  `service_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `service_name` varchar(100) NOT NULL,
+  `description` text,
+  `price` decimal(10,2) NOT NULL,
+  `service_date` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `employee_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `employee_id` (`employee_id`),
+  CONSTRAINT `services_ibfk_1` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
 
 -- Table structure for table `employees`
 
@@ -120,6 +126,8 @@ CREATE TABLE `users` (
   UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Table structure for table `expenses`
+
 DROP TABLE IF EXISTS `expenses`;
 CREATE TABLE `expenses` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -132,4 +140,65 @@ CREATE TABLE `expenses` (
   `created_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Table structure for table `activity_log`
+
+DROP TABLE IF EXISTS `activity_log`;
+CREATE TABLE `activity_log` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `action` varchar(100) NOT NULL,
+  `user_id` int DEFAULT NULL,
+  `username` varchar(255) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `role` varchar(50) DEFAULT NULL,
+  `database_name` varchar(100) DEFAULT NULL,
+  `details` text,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `status` enum('success','error','warning') DEFAULT 'success',
+  PRIMARY KEY (`id`),
+  KEY `idx_created_at` (`created_at`),
+  KEY `idx_action` (`action`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_database_name` (`database_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
+
+
+DROP TABLE IF EXISTS `stock_restock_log`;
+
+CREATE TABLE `stock_restock_log` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `stock_id` int NOT NULL,
+  `quantity_restocked` int NOT NULL,
+  `restock_price` decimal(10,2) DEFAULT NULL,
+  `restocked_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `stock_id` (`stock_id`),
+  CONSTRAINT `stock_restock_log_ibfk_1` FOREIGN KEY (`stock_id`) REFERENCES `stock` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `stock_sales`;
+
+CREATE TABLE `stock_sales` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `stock_id` int DEFAULT NULL,
+  `quantity_sold` int NOT NULL,
+  `selling_price` decimal(10,2) NOT NULL,
+  `total_price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `profit` decimal(10,2) DEFAULT NULL,
+  `selling_date` datetime DEFAULT NULL,
+  `employee_id` int DEFAULT NULL,
+  `description` text,
+  `payment_mode` varchar(50) DEFAULT NULL,
+  `transaction_code` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `stock_id` (`stock_id`),
+  KEY `employee_id` (`employee_id`),
+  CONSTRAINT `stock_sales_ibfk_1` FOREIGN KEY (`stock_id`) REFERENCES `stock` (`id`),
+  CONSTRAINT `stock_sales_ibfk_2` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+LOCK TABLES `stock_sales` WRITE;

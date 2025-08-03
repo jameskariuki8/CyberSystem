@@ -4,6 +4,10 @@ use yii\helpers\Url;
 use yii\bootstrap4\NavBar;
 use yii\bootstrap4\Nav;
 
+use app\assets\AppAsset;
+AppAsset::register($this);
+
+
 /* @var $this \yii\web\View */
 /* @var $content string */
 
@@ -166,10 +170,15 @@ CSS);
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>">
 <head>
-    <meta charset="<?= Yii::$app->charset ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php $this->registerCsrfMetaTags() ?>
+    
+ <meta charset="<?= Yii::$app->charset ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
+
+    <!-- Favicon / Tab Logo -->
+    <link rel="icon" type="image/png" href="<?= Yii::getAlias('@web') ?>/images/logo.png">
+
     <?php $this->head() ?>
 </head>
 <body class="d-flex flex-column h-100">

@@ -266,3 +266,31 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2025-07-26 16:59:17
+
+
+DROP TABLE IF EXISTS `stock_restock_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `stock_restock_log` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `stock_id` int NOT NULL,
+  `quantity_restocked` int NOT NULL,
+  `restock_price` decimal(10,2) DEFAULT NULL,
+  `restocked_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `stock_id` (`stock_id`),
+  CONSTRAINT `stock_restock_log_ibfk_1` FOREIGN KEY (`stock_id`) REFERENCES `stock` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `stock_restock_log`
+--
+
+LOCK TABLES `stock_restock_log` WRITE;
+/*!40000 ALTER TABLE `stock_restock_log` DISABLE KEYS */;
+INSERT INTO `stock_restock_log` VALUES (1,21,10,95.00,'2025-08-02 11:34:10'),(2,1,20,109.00,'2025-08-02 16:24:21'),(4,13,8,56.70,'2025-08-03 12:15:53');
+/*!40000 ALTER TABLE `stock_restock_log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
