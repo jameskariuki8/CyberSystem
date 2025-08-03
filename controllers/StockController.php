@@ -5,6 +5,7 @@ namespace app\controllers;
 use Yii;
 use app\models\Stock;
 use app\models\StockSearch;
+use app\models\StockRestockLog;
 use app\components\BaseController;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -204,14 +205,34 @@ class StockController extends Controller
         }
 
         // Increase quantity with the submitted quantity
-        $existingItem->quantity += $model->quantity;
+            $restockQty = $model->quantity;   
+            
+            //Replacing existing prices
+            $newCostPrice = $model->cost_price;
+            $newSellingPrice = $model->selling_price;
 
-        if ($existingItem->save(false)) {
-            Yii::$app->session->setFlash('success', 'Item restocked successfully.');
-            return $this->redirect(['index']);
-        } else {
-            Yii::$app->session->setFlash('error', 'Failed to restock item.');
-        }
+            // Updating the existing item
+            $existingItem->quantity += $restockQty;
+            $existingItem->cost_price = $newCostPrice; 
+            $existingItem->selling_price = $newSellingPrice;
+
+
+            if ($existingItem->save(false)) {
+               
+                 // Log the restock
+                $log = new StockRestockLog();
+                $log->stock_id = $existingItem->id;
+                $log->quantity_restocked = $restockQty;
+                $log->restock_price = $existingItem->cost_price ?? 0;
+                $log->restocked_at = date('Y-m-d H:i:s');
+                $log->save(false);               
+
+      
+                Yii::$app->session->setFlash('success', 'Item restocked successfully.');
+                return $this->redirect(['index']);
+            } else {
+                Yii::$app->session->setFlash('error', 'Failed to restock item.');
+            }
     }
 
     return $this->render('restock', [
