@@ -216,7 +216,7 @@ NavBar::end();
                 <a href="<?= Url::to(['admin/manage']) ?>" class="list-group-item list-group-item-action <?= Yii::$app->controller->action->id === 'manage' ? 'active' : '' ?>">
                     <i class="fas fa-users-cog text-info"></i> Manage Users
                 </a>
-                <a href="#" class="list-group-item list-group-item-action">
+                <a href="<?= Url::to(['admin/database-management']) ?>" class="list-group-item list-group-item-action <?= Yii::$app->controller->action->id === 'database-management' ? 'active' : '' ?>">
                     <i class="fas fa-database text-warning"></i> Database Management
                 </a>
                 <a href="#" class="list-group-item list-group-item-action">

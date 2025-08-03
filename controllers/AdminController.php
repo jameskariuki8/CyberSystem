@@ -18,7 +18,7 @@ class AdminController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'create', 'manage', 'edit-user', 'toggle-user-status', 'delete-user'], // actions to protect
+                'only' => ['index', 'create', 'manage', 'edit-user', 'toggle-user-status', 'delete-user', 'database-management', 'get-database-tables', 'get-table-columns', 'insert-data', 'update-data', 'delete-data', 'view-data', 'test-database-connection'], // actions to protect
                 'rules' => [
                     [
                         'allow' => true,
@@ -443,6 +443,8 @@ class AdminController extends Controller
             $dbName = $matches[1] ?? 'cms';
         }
 
+        Yii::info("Creating database connection for: $dbName");
+        
         return new \yii\db\Connection([
             'dsn' => "mysql:host=localhost;dbname=$dbName",
             'username' => Yii::$app->db->username,
@@ -451,5 +453,229 @@ class AdminController extends Controller
         ]);
     }
 
+    public function actionDatabaseManagement()
+    {
+        // Get all available databases
+        $databases = [];
+        try {
+            $dbList = Yii::$app->db->createCommand("SHOW DATABASES LIKE 'db_%'")->queryColumn();
+            $dbList[] = 'cms'; // Include main database
+            
+            Yii::info("Found databases: " . implode(', ', $dbList));
+            
+            foreach ($dbList as $dbName) {
+                $databases[] = $dbName;
+            }
+        } catch (\Exception $e) {
+            Yii::error('Error fetching databases: ' . $e->getMessage());
+        }
+
+        Yii::info("Rendering database management with " . count($databases) . " databases");
+        return $this->render('database-management', [
+            'databases' => $databases
+        ]);
+    }
+
+    public function actionGetDatabaseTables()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->get('database');
+        
+        if (!$database) {
+            return ['error' => 'Database name is required'];
+        }
+
+        try {
+            Yii::info("Attempting to connect to database: $database");
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            $tables = $dbConnection->createCommand("SHOW TABLES")->queryColumn();
+            $dbConnection->close();
+            
+            Yii::info("Successfully fetched " . count($tables) . " tables from database: $database");
+            return ['tables' => $tables];
+        } catch (\Exception $e) {
+            Yii::error("Error fetching tables from database $database: " . $e->getMessage());
+            return ['error' => 'Error fetching tables: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionGetTableColumns()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->get('database');
+        $table = Yii::$app->request->get('table');
+        
+        if (!$database || !$table) {
+            return ['error' => 'Database and table names are required'];
+        }
+
+        try {
+            Yii::info("Attempting to get columns for table: $table in database: $database");
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            $columns = $dbConnection->createCommand("DESCRIBE `$table`")->queryAll();
+            $dbConnection->close();
+            
+            Yii::info("Successfully fetched " . count($columns) . " columns from table: $table");
+            return ['columns' => $columns];
+        } catch (\Exception $e) {
+            Yii::error("Error fetching columns from table $table in database $database: " . $e->getMessage());
+            return ['error' => 'Error fetching columns: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionInsertData()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->post('database');
+        $table = Yii::$app->request->post('table');
+        $data = Yii::$app->request->post('data');
+        
+        if (!$database || !$table || !$data) {
+            return ['error' => 'Database, table, and data are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            $result = $dbConnection->createCommand()->insert($table, $data)->execute();
+            $lastInsertId = $dbConnection->getLastInsertID();
+            $dbConnection->close();
+            
+            return ['success' => true, 'message' => 'Data inserted successfully', 'id' => $lastInsertId];
+        } catch (\Exception $e) {
+            return ['error' => 'Error inserting data: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionUpdateData()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->post('database');
+        $table = Yii::$app->request->post('table');
+        $data = Yii::$app->request->post('data');
+        $condition = Yii::$app->request->post('condition');
+        
+        if (!$database || !$table || !$data || !$condition) {
+            return ['error' => 'Database, table, data, and condition are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            $result = $dbConnection->createCommand()->update($table, $data, $condition)->execute();
+            $dbConnection->close();
+            
+            return ['success' => true, 'message' => 'Data updated successfully', 'affected_rows' => $result];
+        } catch (\Exception $e) {
+            return ['error' => 'Error updating data: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionDeleteData()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->post('database');
+        $table = Yii::$app->request->post('table');
+        $condition = Yii::$app->request->post('condition');
+        
+        if (!$database || !$table || !$condition) {
+            return ['error' => 'Database, table, and condition are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            $result = $dbConnection->createCommand()->delete($table, $condition)->execute();
+            $dbConnection->close();
+            
+            return ['success' => true, 'message' => 'Data deleted successfully', 'affected_rows' => $result];
+        } catch (\Exception $e) {
+            return ['error' => 'Error deleting data: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionViewData()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->get('database');
+        $table = Yii::$app->request->get('table');
+        $limit = Yii::$app->request->get('limit', 50);
+        $offset = Yii::$app->request->get('offset', 0);
+        
+        if (!$database || !$table) {
+            return ['error' => 'Database and table names are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            // Get total count
+            $totalCount = $dbConnection->createCommand("SELECT COUNT(*) FROM `$table`")->queryScalar();
+            
+            // Get data with pagination
+            $data = $dbConnection->createCommand("SELECT * FROM `$table` LIMIT $limit OFFSET $offset")->queryAll();
+            
+            // Get column names
+            $columns = $dbConnection->createCommand("DESCRIBE `$table`")->queryAll();
+            $columnNames = array_column($columns, 'Field');
+            
+            $dbConnection->close();
+            
+            return [
+                'data' => $data,
+                'columns' => $columnNames,
+                'total_count' => $totalCount,
+                'limit' => $limit,
+                'offset' => $offset
+            ];
+        } catch (\Exception $e) {
+            return ['error' => 'Error fetching data: ' . $e->getMessage()];
+        }
+    }
+
+    public function actionTestDatabaseConnection()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->get('database');
+        
+        if (!$database) {
+            return ['error' => 'Database name is required'];
+        }
+
+        try {
+            Yii::info("Testing connection to database: $database");
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            // Test if we can query the database
+            $tables = $dbConnection->createCommand("SHOW TABLES")->queryColumn();
+            $dbConnection->close();
+            
+            return [
+                'success' => true,
+                'message' => "Successfully connected to database: $database",
+                'tables_count' => count($tables),
+                'tables' => $tables
+            ];
+        } catch (\Exception $e) {
+            Yii::error("Failed to connect to database $database: " . $e->getMessage());
+            return ['error' => 'Failed to connect to database: ' . $e->getMessage()];
+        }
+    }
     
 }
