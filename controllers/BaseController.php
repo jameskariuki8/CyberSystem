@@ -14,7 +14,7 @@ class BaseController extends Controller
         if (!Yii::$app->user->isGuest && Yii::$app->user->identity->role === 'admin') {
             $username = Yii::$app->session->get('admin_db_user');
             if ($username) {
-                LoginForm::switchDb($username);
+                LoginForm::switchToUserDatabase($username);
             }
         }
     }
