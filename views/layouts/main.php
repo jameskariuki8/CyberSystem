@@ -10,6 +10,7 @@ use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 
+
 AppAsset::register($this);
 
 $this->registerCsrfMetaTags();
@@ -29,9 +30,11 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
     <title><?= Html::encode($this->title) ?></title>
 
     <!-- Favicon / Tab Logo -->
-    <link rel="icon" type="image/png" href="<?= Yii::getAlias('@web') ?>/images/logo.png">
+    <link rel="icon" type="image/png" href="<?= Yii::getAlias('@web') ?>/images/logo.jpeg">
 
     <?php $this->head() ?>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
 </head>
 
 <body class="d-flex flex-column h-100">
@@ -63,17 +66,25 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
     } else {
+        $username = Yii::$app->user->identity ? Html::encode(Yii::$app->user->identity->username) : 'Admin';
         $menuItems[] = [
-            'label' => '<span class="rounded-circle bg-light text-dark px-3 py-1">' . Html::encode(Yii::$app->user->identity->username) . '</span>',
+            'label' => '
+                <div class="d-flex align-items-center">
+                    <div class="user-avatar-container">
+                        <i class="fas fa-user user-avatar-icon"></i>
+                    </div>
+                    <span class="ms-2">' . $username . '</span>
+                </div>',
             'encode' => false,
             'items' => [
                 [
-                    'label' => 'Logout',
+                    'label' => '<i class="fas fa-sign-out-alt me-2"></i> Logout',
                     'url' => ['/site/logout'],
                     'linkOptions' => ['data-method' => 'post'],
+                    'encode' => false,
                 ],
             ],
-            'dropDownOptions' => ['class' => 'dropdown-menu dropdown-menu-end']
+            'dropDownOptions' => ['class' => 'dropdown-menu dropdown-menu-end animate slideIn'],
         ];
     }
 

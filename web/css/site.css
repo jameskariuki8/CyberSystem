@@ -86,3 +86,65 @@ a.desc:after {
 .form-group {
     margin-bottom: 1rem;
 }
+
+.user-avatar-container {
+    width: 35px;
+    height: 35px;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.user-avatar-icon {
+    color: #333;
+    font-size: 16px;
+}
+
+.dropdown-arrow {
+    color: #fff;
+    font-size: 10px;
+    margin-top: 2px;
+    transition: transform 0.3s ease;
+}
+
+.dropdown-arrow:hover {
+    transform: rotate(180deg);
+}
+/* Hides Bootstrap 5 default dropdown caret */
+.navbar-nav .dropdown-toggle::after {
+    display: none !important;
+}
+
+
+
+.user-avatar-inner .fa-user {
+    color: #fff;
+    font-size: 16px;
+}
+
+/* Dropdown Menu Styling - Matching Admin Layout */
+.navbar-nav .dropdown-menu {
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 8px;
+}
+
+.dropdown-menu .dropdown-item {
+    padding: 8px 16px;
+    color: #333;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+.dropdown-menu .dropdown-item i {
+    width: 16px;
+    text-align: center;
+}
