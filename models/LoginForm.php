@@ -19,6 +19,7 @@ class LoginForm extends Model
     public $rememberMe = true;
     public $role;
     public $admin_name;
+    
 
     private $_user = false;
 
@@ -70,7 +71,8 @@ class LoginForm extends Model
                     return;
                 }
             }
-            
+             
+            /** @var Users|false $user */
             $user = $this->getUser();
             if (!$user || !$user->validatePassword($this->password)) {
                 $this->addError($attribute, 'Incorrect username or password.');
