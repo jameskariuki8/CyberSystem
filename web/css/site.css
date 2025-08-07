@@ -148,3 +148,82 @@ a.desc:after {
     width: 16px;
     text-align: center;
 }
+
+/* Profile Page Styles */
+.profile-index .card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 10px;
+}
+
+.profile-index .card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    border: none;
+}
+
+.profile-index .card-title {
+    margin: 0;
+    font-weight: 600;
+}
+
+.profile-avatar {
+    padding: 20px;
+}
+
+.profile-info .row {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 10px 0;
+}
+
+.profile-info .row:last-child {
+    border-bottom: none;
+}
+
+.profile-actions {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.profile-update-password .card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 10px;
+}
+
+.profile-update-password .card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    border: none;
+}
+
+.profile-update-password .alert-info {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+    color: #0d47a1;
+}
+
+.profile-update-password .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .profile-index .col-md-4,
+    .profile-index .col-md-8 {
+        text-align: center;
+    }
+    
+    .profile-info .row {
+        text-align: left;
+    }
+    
+    .profile-actions .d-grid {
+        grid-template-columns: 1fr;
+    }
+}

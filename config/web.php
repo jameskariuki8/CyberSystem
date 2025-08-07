@@ -73,6 +73,8 @@ $config = [
                 // Add your custom URL rules here
                 'dashboard' => 'site/dashboard',
                 'login' => 'site/login',
+                'profile' => 'profile/index',
+                'profile/update-password' => 'profile/update-password',
             ],
         ],
     ],

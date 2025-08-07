@@ -78,6 +78,11 @@ $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_k
             'encode' => false,
             'items' => [
                 [
+                    'label' => '<i class="fas fa-user-circle me-2"></i> My Profile',
+                    'url' => ['/profile/index'],
+                    'encode' => false,
+                ],
+                [
                     'label' => '<i class="fas fa-sign-out-alt me-2"></i> Logout',
                     'url' => ['/site/logout'],
                     'linkOptions' => ['data-method' => 'post'],
