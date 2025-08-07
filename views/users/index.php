@@ -25,7 +25,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= Html::a('<i class="bi bi-person-plus-fill"></i> Create User', ['create'], ['class' => 'btn btn-light btn-sm']) ?>
         </div>
 
-        <div class="card-body p-3">
+        <div class="card-body p-3 table-responsive">           
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
@@ -70,7 +70,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'contentOptions' => ['style' => 'min-width:100px; text-align:center;']
                     ],
                 ],
-            ]); ?>
+            ]); ?>        
         </div>
     </div>
 </div>

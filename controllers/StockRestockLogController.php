@@ -41,7 +41,7 @@ class StockRestockLogController extends Controller
     public function actionIndex()
     {
         // Only admin can create
-        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
             throw new ForbiddenHttpException('You are not allowed access.');
         }
         $searchModel = new StockRestockLogSearch();

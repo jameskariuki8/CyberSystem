@@ -42,7 +42,7 @@ class ServicesController extends Controller
                             'allow'=>true,
                             'actions'=>['update'],
                             'matchCallback'=>function($rule,$action){
-                                return in_array(Yii::$app->user->identity->role,['superadmin','admin','staff']);
+                                return in_array(Yii::$app->user->identity->role,['admin','staff']);
                             },
                         ],
                         // Only admin can delete
@@ -72,6 +72,9 @@ class ServicesController extends Controller
      */
     public function actionIndex()
     {
+        if (Yii::$app->user->identity->role== 'superadmin') {
+        throw new ForbiddenHttpException('Not allowed to access this page');
+        }
         $searchModel = new ServicesSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -126,7 +129,7 @@ class ServicesController extends Controller
      */
     public function actionUpdate($id)
     {
-        if (Yii::$app->user->identity->role !== 'superadmin' && Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'staff') {
+        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'staff') {
         throw new ForbiddenHttpException('You are not allowed to update services.');
         }
         $model = $this->findModel($id);
@@ -152,7 +155,7 @@ class ServicesController extends Controller
      */
     public function actionDelete($id)
     {
-        if (Yii::$app->user->identity->role !== 'superadmin' && Yii::$app->user->identity->role !== 'admin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
         throw new ForbiddenHttpException('Only admins can delete a service.');
         }
         $this->findModel($id)->delete();

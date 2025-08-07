@@ -42,7 +42,7 @@ class UsersController extends Controller
     public function actionIndex()
     {
         // Only admin can create
-        if (Yii::$app->user->identity->role !== 'admin'&& Yii::$app->user->identity->role !== 'superadmin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
             throw new ForbiddenHttpException('You are not allowed access.');
         }
         $searchModel = new UsersSearch();
@@ -76,7 +76,7 @@ class UsersController extends Controller
     public function actionCreate()
     {
         // Only admin can create
-        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
             throw new ForbiddenHttpException('You are not allowed to create users.');
         }
         $model = new Users();
@@ -106,7 +106,7 @@ class UsersController extends Controller
     public function actionUpdate($id)
     {
         // Only admin can update
-        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
             throw new ForbiddenHttpException('You are not allowed to update users.');
         }
 
@@ -132,7 +132,7 @@ class UsersController extends Controller
     public function actionDelete($id)
     {
          // Only admin can delete
-        if (Yii::$app->user->identity->role !== 'admin' && Yii::$app->user->identity->role !== 'superadmin') {
+        if (Yii::$app->user->identity->role !== 'admin') {
             throw new ForbiddenHttpException('You are not allowed to delete users.');
         }
         $this->findModel($id)->delete();

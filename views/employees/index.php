@@ -23,7 +23,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= Html::a('<i class="bi bi-plus-circle-fill"></i> Add Employee', ['create'], ['class' => 'btn btn-light btn-sm']) ?>
         </div>
 
-        <div class="card-body p-3">
+        <div class="card-body p-3 table-responsive">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,

@@ -68,7 +68,7 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
   <div class="card shadow border-0 mb-4">
-    <div class="card-body p-3">
+    <div class="card-body p-3 table-responsive">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
             'filterModel' => $searchModel,

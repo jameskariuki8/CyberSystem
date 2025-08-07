@@ -2,11 +2,13 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Expenses;
 use app\models\ExpensesSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\ForbiddenHttpException;
 
 /**
  * ExpensesController implements the CRUD actions for Expenses model.
@@ -38,6 +40,9 @@ class ExpensesController extends Controller
      */
     public function actionIndex()
     {
+        if (Yii::$app->user->identity->role== 'superadmin') {
+        throw new ForbiddenHttpException('Not allowed to access this page');
+        }
         $searchModel = new ExpensesSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
        // $totalExpenses = Expenses::find()->sum('amount');
