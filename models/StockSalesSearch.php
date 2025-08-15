@@ -53,6 +53,11 @@ class StockSalesSearch extends StockSales
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => [
+                'defaultOrder' => [
+                    'selling_date' => SORT_DESC
+                ]
+            ],
         ]);
 
         $dataProvider->sort->attributes['item_name'] = [
