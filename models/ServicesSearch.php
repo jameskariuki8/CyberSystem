@@ -48,6 +48,11 @@ class ServicesSearch extends Services
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => [
+                'defaultOrder' => [
+                    'service_date' => SORT_DESC
+                ]
+            ],
         ]);
 
         $this->load($params, $formName);
