@@ -36,11 +36,8 @@ class ReportsController extends Controller
     {
         if (Yii::$app->user->identity->role== 'superadmin') {
         throw new ForbiddenHttpException('Not allowed to access this page');
-        }
-        // Only admin can create
-        if (Yii::$app->user->identity->role !== 'admin') {
-            throw new ForbiddenHttpException('You are not allowed access.');
-        }
+        }       
+      
         return $this->render('index');
     }
 
