@@ -31,6 +31,16 @@ $this->params['breadcrumbs'][] = $this->title;
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
                 'tableOptions' => ['class' => 'table table-hover table-striped table-bordered'],
+                'pager' => [
+                    'class' => \yii\bootstrap5\LinkPager::class,
+                    'options' => ['class' => 'pagination justify-content-center'], 
+                    'linkContainerOptions' => ['class' => 'page-item'],
+                    'linkOptions' => ['class' => 'page-link rounded-pill shadow-sm px-3 mx-1'], 
+                    'disabledPageCssClass' => 'disabled',
+                    'prevPageLabel' => '<i class="bi bi-arrow-left"></i>',
+                    'nextPageLabel' => '<i class="bi bi-arrow-right"></i>',
+                    'maxButtonCount' => 5,
+                ],
                 'summaryOptions' => ['class' => 'text-muted'],
                 'columns' => [
                     ['class' => 'yii\grid\SerialColumn'],
