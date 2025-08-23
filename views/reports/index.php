@@ -45,13 +45,13 @@ $this->params['breadcrumbs'][] = $this->title;
             ]); ?>
 
                 <div class="col-md-4">
-                    <?= Html::label('Start Date', 'start_date') ?>
-                    <?= Html::input('date', 'start_date', null, ['class' => 'form-control', 'required' => true]) ?>
+                    <?= Html::label('Start Date & Time', 'start_date') ?>
+                    <?= Html::input('datetime-local', 'start_date', null, ['class' => 'form-control', 'required' => true]) ?>
                 </div>
 
                 <div class="col-md-4">
                     <?= Html::label('End Date', 'end_date') ?>
-                    <?= Html::input('date', 'end_date', null, ['class' => 'form-control', 'required' => true]) ?>
+                    <?= Html::input('datetime-local', 'end_date', null, ['class' => 'form-control', 'required' => true]) ?>
                 </div>
 
                 <div class="col-md-4 d-flex align-items-end">

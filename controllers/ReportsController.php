@@ -67,11 +67,13 @@ class ReportsController extends Controller
                 $reportTitle = 'Monthly';
                 break;
             case 'custom':
+                $start_date = Yii::$app->request->get('start_date');
+                $end_date   = Yii::$app->request->get('end_date');
                 if (!$start_date || !$end_date) {
                     throw new NotFoundHttpException("Start and End date required for custom report.");
                 }
-                $startDate = $start_date;
-                $endDate = $end_date;
+                $startDate = date('Y-m-d H:i:s', strtotime($start_date));
+                $endDate = date('Y-m-d H:i:s', strtotime($end_date));
                 $reportTitle = 'Custom Range';
                 break;
             default:
