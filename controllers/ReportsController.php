@@ -41,9 +41,9 @@ class ReportsController extends Controller
         return $this->render('index');
     }
 
-    public function actionExport($type = 'daily', $format = 'pdf')
+    public function actionExport($type = 'daily', $format = 'pdf', $start_date = null, $end_date = null)
     {
-        $db = Yii::$app->db;
+        //$db = Yii::$app->db;
 
         // Calculate date ranges
         $today = date('Y-m-d');
@@ -65,6 +65,14 @@ class ReportsController extends Controller
                 $startDate = $startOfMonth;
                 $endDate = $today;
                 $reportTitle = 'Monthly';
+                break;
+            case 'custom':
+                if (!$start_date || !$end_date) {
+                    throw new NotFoundHttpException("Start and End date required for custom report.");
+                }
+                $startDate = $start_date;
+                $endDate = $end_date;
+                $reportTitle = 'Custom Range';
                 break;
             default:
                 throw new NotFoundHttpException("Invalid report type.");

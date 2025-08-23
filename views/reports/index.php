@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\ActiveForm; 
 
 
 $this->title = ' Reports Center';
@@ -36,7 +37,32 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
 
             <hr class="my-4">
+            <h6 class="fw-bold">Custom Date Range</h6>
+            <?php $form = ActiveForm::begin([
+                'action' => ['export'],
+                'method' => 'get',
+                'options' => ['class' => 'row g-3'],
+            ]); ?>
 
+                <div class="col-md-4">
+                    <?= Html::label('Start Date', 'start_date') ?>
+                    <?= Html::input('date', 'start_date', null, ['class' => 'form-control', 'required' => true]) ?>
+                </div>
+
+                <div class="col-md-4">
+                    <?= Html::label('End Date', 'end_date') ?>
+                    <?= Html::input('date', 'end_date', null, ['class' => 'form-control', 'required' => true]) ?>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <?= Html::hiddenInput('type', 'custom') ?>
+                    <div class="btn-group">
+                        <?= Html::submitButton('PDF', ['class' => 'btn btn-danger btn-sm', 'name' => 'format', 'value' => 'pdf']) ?>
+                        <?= Html::submitButton('Excel', ['class' => 'btn btn-success btn-sm', 'name' => 'format', 'value' => 'excel']) ?>
+                    </div>
+                </div>
+
+            <?php ActiveForm::end(); ?>
             <div class="text-muted small">Click any button to instantly generate and download a report.</div>
 
         </div>
