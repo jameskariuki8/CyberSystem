@@ -48,6 +48,41 @@ class AdminController extends Controller
         ]);
     }
 
+    public function actionLogin()
+    {
+        $this->layout = 'login';
+        // If already logged in and superadmin, go to admin index
+        if (!Yii::$app->user->isGuest && Yii::$app->user->identity->role === Users::ROLE_SUPERADMIN) {
+            return $this->redirect(['admin/index']);
+        }
+
+        $model = new \app\models\LoginForm(['scenario' => 'setDatabase']);
+
+        // Force role to superadmin for this flow
+        $model->role = 'superadmin';
+
+        if ($model->load(Yii::$app->request->post())) {
+            // Set session for superadmin database
+            Yii::$app->session->set('login_role', 'superadmin');
+            Yii::$app->session->set('login_admin_name', null);
+
+            // Move to credential step
+            $model = new \app\models\LoginForm(['scenario' => 'login']);
+            $model->role = 'superadmin';
+
+            if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->login()) {
+                Yii::$app->session->remove('login_role');
+                Yii::$app->session->remove('login_admin_name');
+                return $this->redirect(['admin/index']);
+            }
+        }
+
+        // Render dedicated admin login view
+        return $this->render('login', [
+            'model' => new \app\models\LoginForm(['scenario' => 'login'])
+        ]);
+    }
+
     private function getSystemStatistics()
     {
         $totalUsers = 0;

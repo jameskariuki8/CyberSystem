@@ -31,7 +31,6 @@ $this->title = 'Login';
             <div class="panel-heading">Select Login Type</div>
             <div class="panel-body">
                 <?= $form->field($model, 'role')->dropDownList([
-                    'superadmin' => 'Super Admin (CMS Database)',
                     'admin' => 'Admin (Your Own Database)',
                     'staff' => 'Staff (Your Admin\'s Database)',
                 ], [

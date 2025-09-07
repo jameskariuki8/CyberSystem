@@ -73,6 +73,7 @@ $config = [
                 // Add your custom URL rules here
                 'dashboard' => 'site/dashboard',
                 'login' => 'site/login',
+                'admin/login' => 'admin/login',
                 'profile' => 'profile/index',
                 'profile/update-password' => 'profile/update-password',
             ],
@@ -91,7 +92,7 @@ $config = [
         Yii::info("beforeRequest - Route: $route, isGuest: " . (Yii::$app->user->isGuest ? 'true' : 'false'), 'debug');
         
         // Skip database switching for login, error, and other public routes
-        $publicRoutes = ['site/login', 'site/error', 'site/index'];
+        $publicRoutes = ['site/login', 'admin/login', 'site/error', 'site/index'];
         if (in_array($route, $publicRoutes) || Yii::$app->user->isGuest) {
             Yii::info("Skipping database switching for route: $route", 'debug');
             return;

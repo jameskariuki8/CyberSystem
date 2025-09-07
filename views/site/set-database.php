@@ -18,7 +18,6 @@ $this->title = 'Select Login Type';
     ]); ?>
 
     <?= $form->field($model, 'role')->dropDownList([
-        'superadmin' => 'Superadmin',
         'admin' => 'Admin',
         'staff' => 'Staff',
     ], [
@@ -64,15 +63,6 @@ $(document).ready(function() {
     
     // Handle form submission
     $('#role-selection-form').on('submit', function(e) {
-        var role = $('#role-select').val();
-        var adminInput = $('#admin-name-input');
-        
-        // If superadmin is selected, ensure admin_name is not required
-        if (role === 'superadmin') {
-            adminInput.prop('required', false);
-            adminInput.attr('disabled', 'disabled');
-        }
-        
         // Allow form submission
         return true;
     });
