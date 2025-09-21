@@ -343,20 +343,42 @@ public function actionChooseDb()
         ")->queryScalar();
 
         // Total value of all stock sales
-        $totalRevenue = $stationeryIncome + $serviceIncome + $electronics;
-        $totalSalesValue =  $totalRevenue;
+        // All-time Revenue (no date filter)
+        // Stationery income (category = 'Stationery')
+        $allTimeStationeryIncome = $db->createCommand("
+            SELECT SUM(s.total_price)
+            FROM stock_sales s
+            JOIN stock st ON s.stock_id = st.id
+            WHERE st.category = 'Stationery'
+        ")->queryScalar() ?: 0;
+
+                // Cyber Services income
+        $allTimeServiceIncome = $db->createCommand("
+            SELECT SUM(price)
+            FROM services
+        ")->queryScalar() ?: 0;
+
+        // Electronics income (category = 'Electronics')
+        $allTimeElectronicsIncome = $db->createCommand("
+            SELECT SUM(s.total_price)
+            FROM stock_sales s
+            JOIN stock st ON s.stock_id = st.id
+            WHERE st.category = 'Electronics'
+        ")->queryScalar() ?: 0;
         
+        $totalRevenue = $allTimeStationeryIncome + $allTimeServiceIncome + $allTimeElectronicsIncome;
+       
+        $totalSalesValue =  $totalRevenue;
+        $tExpenses= Expenses::getTotalExpenses();
         $netProfit = $totalRevenue - $totalStockValue;
 
-        $tExpenses= Expenses::getTotalExpenses();
+        
         $netIncome= $totalRevenue-$tExpenses;
-
+ 
         $monthlyExpenses = Expenses::getMonthlyExpenses($startOfMonth);
         $monthlyNetIncome = $monthlyIncome - $monthlyExpenses;
         $lastMonthExpenses = Expenses::getMonthlyExpenses($firstDayLastMonth, $lastDayLastMonth);
         $lastMonthNetIncome = $lastMonthRevenue - $lastMonthExpenses;
-
-      
 
         //Telling dashboard to use this layout
         return $this->render('dashboard', [
