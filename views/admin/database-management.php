@@ -42,6 +42,9 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
              <div class="col-md-4">
                  <label class="form-label">Actions</label>
                  <div class="btn-group d-block" role="group">
+                     <button type="button" class="btn btn-sm btn-primary" id="createTableBtn" disabled>
+                         <i class="fas fa-table"></i> Create Table
+                     </button>
                      <button type="button" class="btn btn-sm btn-success" id="insertBtn" disabled>
                          <i class="fas fa-plus"></i> Insert Data
                      </button>
@@ -52,6 +55,63 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
              </div>
             
         </div>
+    </div>
+</div>
+
+<!-- Create Table Form -->
+<div id="createTableForm" class="card mb-4" style="display: none;">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-table mr-2"></i>Create New Table</h6>
+    </div>
+    <div class="card-body">
+        <form id="createTableFormData">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tableName">Table Name</label>
+                        <input type="text" class="form-control" id="tableName" name="table_name" 
+                               placeholder="Enter table name" required>
+                        <small class="text-muted">Only letters, numbers, and underscores allowed</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-success" id="addColumnBtn">
+                                <i class="fas fa-plus"></i> Add Column
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Create Table
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="columnsContainer">
+                <h6>Table Columns</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="columnsTable">
+                        <thead>
+                            <tr>
+                                <th>Column Name</th>
+                                <th>Data Type</th>
+                                <th>Length</th>
+                                <th>Allow NULL</th>
+                                <th>Default Value</th>
+                                <th>Auto Increment</th>
+                                <th>Primary Key</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="columnsTableBody">
+                            <!-- Columns will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -260,12 +320,13 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
                          if (currentDatabase) {
                  $('#selectDatabase').prop('disabled', false).html('<i class="fas fa-check"></i> Select Database');
                  $('#tableSelect').html('<option value="">Choose a table...</option>').prop('disabled', true);
+                 $('#createTableBtn').prop('disabled', false); // Enable Create Table button
                  $('#insertBtn, #viewBtn').prop('disabled', true);
                  hideAllForms();
              } else {
                  $('#selectDatabase').prop('disabled', true).html('<i class="fas fa-check"></i> Select Database');
                  $('#tableSelect').html('<option value="">Choose a table...</option>').prop('disabled', true);
-                 $('#insertBtn, #viewBtn').prop('disabled', true);
+                 $('#createTableBtn, #insertBtn, #viewBtn').prop('disabled', true);
                  hideAllForms();
              }
         });
@@ -346,6 +407,14 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
         });
 
         // Top button functionality
+        $('#createTableBtn').click(function() {
+            if (!currentDatabase) {
+                showAlert('error', 'Please select a database first');
+                return;
+            }
+            showCreateTableForm();
+        });
+
         $('#insertBtn').click(function() {
             if (!currentDatabase || !currentTable) {
                 showAlert('error', 'Please select a database and table first');
@@ -369,6 +438,16 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
             }
             
             showViewForm();
+        });
+
+        // Create Table functionality
+        $('#addColumnBtn').click(function() {
+            addColumnRow();
+        });
+
+        $('#createTableFormData').submit(function(e) {
+            e.preventDefault();
+            createTable();
         });
     });
 
@@ -825,7 +904,7 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
     }
 
     function hideAllForms() {
-        $('#insertForm, #updateForm, #deleteForm, #dataView').hide();
+        $('#createTableForm, #insertForm, #updateForm, #deleteForm, #dataView').hide();
     }
 
     function showAlert(type, message) {
@@ -848,6 +927,162 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position'
         hideAllForms();
         $('#dataView').show();
         loadData();
+    }
+
+    function showCreateTableForm() {
+        hideAllForms();
+        $('#createTableForm').show();
+        // Add a default column row
+        if ($('#columnsTableBody tr').length === 0) {
+            addColumnRow();
+        }
+    }
+
+    function addColumnRow() {
+        const rowId = 'column_' + Date.now();
+        const row = `
+            <tr id="${rowId}">
+                <td>
+                    <input type="text" class="form-control form-control-sm" name="columns[${rowId}][name]" 
+                           placeholder="Column name" required>
+                </td>
+                <td>
+                    <select class="form-control form-control-sm" name="columns[${rowId}][type]" required>
+                        <option value="">Select type</option>
+                        <option value="INT">INT</option>
+                        <option value="VARCHAR">VARCHAR</option>
+                        <option value="TEXT">TEXT</option>
+                        <option value="DATE">DATE</option>
+                        <option value="DATETIME">DATETIME</option>
+                        <option value="DECIMAL">DECIMAL</option>
+                        <option value="FLOAT">FLOAT</option>
+                        <option value="BOOLEAN">BOOLEAN</option>
+                        <option value="ENUM">ENUM</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="number" class="form-control form-control-sm" name="columns[${rowId}][length]" 
+                           placeholder="Length" min="1">
+                </td>
+                <td>
+                    <input type="checkbox" class="form-check-input" name="columns[${rowId}][null]" value="1" checked>
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm" name="columns[${rowId}][default]" 
+                           placeholder="Default value">
+                </td>
+                <td>
+                    <input type="checkbox" class="form-check-input" name="columns[${rowId}][auto_increment]" value="1">
+                </td>
+                <td>
+                    <input type="checkbox" class="form-check-input" name="columns[${rowId}][primary_key]" value="1">
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeColumnRow('${rowId}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        $('#columnsTableBody').append(row);
+    }
+
+    function removeColumnRow(rowId) {
+        $(`#${rowId}`).remove();
+    }
+
+    function createTable() {
+        const tableName = $('#tableName').val();
+        if (!tableName) {
+            showAlert('error', 'Please enter a table name');
+            return;
+        }
+
+        const columns = [];
+        $('#columnsTableBody tr').each(function() {
+            const row = $(this);
+            const name = row.find('input[name$="[name]"]').val();
+            const type = row.find('select[name$="[type]"]').val();
+            const length = row.find('input[name$="[length]"]').val();
+            const nullValue = row.find('input[name$="[null]"]').prop('checked') === true;
+            const defaultValue = row.find('input[name$="[default]"]').val();
+            const autoIncrement = row.find('input[name$="[auto_increment]"]').prop('checked') === true;
+            const primaryKey = row.find('input[name$="[primary_key]"]').prop('checked') === true;
+            
+            // Debug checkbox values
+            console.log(`Row ${name}: null=${nullValue}, auto_increment=${autoIncrement}, primary_key=${primaryKey}`);
+            console.log('Checkbox elements:', {
+                null: row.find('input[name$="[null]"]')[0],
+                auto_increment: row.find('input[name$="[auto_increment]"]')[0],
+                primary_key: row.find('input[name$="[primary_key]"]')[0]
+            });
+
+            if (name && type) {
+                columns.push({
+                    name: name,
+                    type: type,
+                    length: length || '',
+                    null: nullValue,
+                    default: defaultValue || '',
+                    auto_increment: autoIncrement,
+                    primary_key: primaryKey
+                });
+            }
+        });
+
+        console.log('Columns data being sent:', columns);
+        
+        // Debug each column individually
+        columns.forEach((col, index) => {
+            console.log(`Column ${index + 1}:`, {
+                name: col.name,
+                type: col.type,
+                length: col.length,
+                null: col.null,
+                default: col.default,
+                auto_increment: col.auto_increment,
+                primary_key: col.primary_key
+            });
+        });
+
+        if (columns.length === 0) {
+            showAlert('error', 'Please add at least one column');
+            return;
+        }
+
+        // Check if at least one primary key is selected
+        const hasPrimaryKey = columns.some(col => col.primary_key);
+        if (!hasPrimaryKey) {
+            showAlert('error', 'Please select at least one column as Primary Key');
+            return;
+        }
+
+        console.log('Sending data to server:', {
+            database: currentDatabase,
+            table_name: tableName,
+            columns: columns
+        });
+
+        $.post('<?= Url::to(['admin/create-table']) ?>', {
+            database: currentDatabase,
+            table_name: tableName,
+            columns: columns,
+            <?= Yii::$app->request->csrfParam ?>: '<?= Yii::$app->request->csrfToken ?>'
+        })
+        .done(function(response) {
+            if (response.error) {
+                showAlert('error', response.error);
+            } else {
+                showAlert('success', response.message);
+                $('#createTableFormData')[0].reset();
+                $('#columnsTableBody').empty();
+                // Reload tables to show the new table
+                loadTables();
+            }
+        })
+        .fail(function() {
+            showAlert('error', 'Failed to create table');
+        });
     }
 })(jQuery);
 </script> 

@@ -19,9 +19,10 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::a('Delete', ['delete', 'id' => $model->item_id], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Are you sure you want to delete "' . Html::encode($model->item_name) . '"? This action cannot be undone.',
                 'method' => 'post',
             ],
+            'onclick' => 'return confirm("Are you sure you want to delete this item? This action cannot be undone.");'
         ]) ?>
         <?= Html::a('Back to List', ['index'], ['class' => 'btn btn-default']) ?>
     </p>

@@ -998,5 +998,112 @@ class AdminController extends Controller
             return ['error' => 'Error fetching field metadata: ' . $e->getMessage()];
         }
     }
+
+    public function actionCreateTable()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        $database = Yii::$app->request->post('database');
+        $tableName = Yii::$app->request->post('table_name');
+        $columns = Yii::$app->request->post('columns');
+        
+        // Debug logging
+        Yii::info('Create table request data: ' . json_encode([
+            'database' => $database,
+            'table_name' => $tableName,
+            'columns' => $columns
+        ]), 'debug');
+        
+        if (!$database || !$tableName || !$columns) {
+            return ['error' => 'Database, table name, and columns are required'];
+        }
+
+        try {
+            $dbConnection = $this->getDatabaseConnection($database);
+            $dbConnection->open();
+            
+            // Validate table name (alphanumeric and underscores only)
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tableName)) {
+                return ['error' => 'Table name can only contain letters, numbers, and underscores, and must start with a letter or underscore'];
+            }
+            
+            // Build CREATE TABLE SQL
+            $sql = "CREATE TABLE `$tableName` (\n";
+            $columnDefinitions = [];
+            
+            $primaryKeys = [];
+            
+            foreach ($columns as $column) {
+                $name = $column['name'];
+                $type = $column['type'];
+                $length = $column['length'];
+                $null = ($column['null'] === true || $column['null'] === 'true' || $column['null'] === '1') ? 'NULL' : 'NOT NULL';
+                $default = $column['default'] ? "DEFAULT '{$column['default']}'" : '';
+                $autoIncrement = ($column['auto_increment'] === true || $column['auto_increment'] === 'true' || $column['auto_increment'] === '1') ? 'AUTO_INCREMENT' : '';
+                $primaryKey = ($column['primary_key'] === true || $column['primary_key'] === 'true' || $column['primary_key'] === '1') ? true : false;
+                
+                // Validate column name
+                if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name)) {
+                    return ['error' => "Column name '$name' can only contain letters, numbers, and underscores, and must start with a letter or underscore"];
+                }
+                
+                $columnDef = "`$name` $type";
+                if ($length && in_array(strtolower($type), ['varchar', 'char', 'decimal', 'float', 'double'])) {
+                    $columnDef .= "($length)";
+                }
+                $columnDef .= " $null";
+                if ($default) {
+                    $columnDef .= " $default";
+                }
+                if ($autoIncrement) {
+                    $columnDef .= " $autoIncrement";
+                }
+                
+                $columnDefinitions[] = $columnDef;
+                
+                // Collect primary keys separately
+                if ($primaryKey) {
+                    $primaryKeys[] = "`$name`";
+                }
+            }
+            
+            // Add PRIMARY KEY constraint if any primary keys were specified
+            if (!empty($primaryKeys)) {
+                $columnDefinitions[] = "PRIMARY KEY (" . implode(', ', $primaryKeys) . ")";
+            }
+            
+            $sql .= implode(",\n", $columnDefinitions);
+            $sql .= "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+            
+            // Debug logging
+            Yii::info('Generated SQL: ' . $sql, 'debug');
+            
+            // Execute the CREATE TABLE statement
+            $dbConnection->createCommand($sql)->execute();
+            $dbConnection->close();
+            
+            // Log the activity
+            \app\models\ActivityLog::log('Table Created', [
+                'database_name' => $database,
+                'details' => "Created table '$tableName' with " . count($columns) . " columns"
+            ]);
+            
+            return [
+                'success' => true,
+                'message' => "Table '$tableName' created successfully in database '$database'",
+                'sql' => $sql
+            ];
+            
+        } catch (\Exception $e) {
+            // Log the error
+            \app\models\ActivityLog::log('Table Creation Failed', [
+                'database_name' => $database,
+                'details' => "Failed to create table '$tableName': " . $e->getMessage(),
+                'status' => \app\models\ActivityLog::STATUS_ERROR
+            ]);
+            
+            return ['error' => 'Error creating table: ' . $e->getMessage()];
+        }
+    }
     
 }

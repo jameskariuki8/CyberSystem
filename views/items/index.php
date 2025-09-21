@@ -29,7 +29,20 @@ $this->params['breadcrumbs'][] = $this->title;
             'description:ntext',
             'quantity',
 
-            ['class' => 'yii\grid\ActionColumn'],
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{view} {update} {delete}',
+                'buttons' => [
+                    'delete' => function ($url, $model, $key) {
+                        return Html::a('<span class="glyphicon glyphicon-trash"></span>', ['delete', 'id' => $model->item_id], [
+                            'title' => 'Delete',
+                            'data-confirm' => 'Are you sure you want to delete "' . Html::encode($model->item_name) . '"?',
+                            'data-method' => 'post',
+                            'data-pjax' => '0',
+                        ]);
+                    },
+                ],
+            ],
         ],
     ]); ?>
 

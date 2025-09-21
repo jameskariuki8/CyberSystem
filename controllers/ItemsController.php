@@ -116,8 +116,14 @@ class ItemsController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
-        Yii::$app->session->setFlash('success', 'Item deleted successfully.');
+        try {
+            $model = $this->findModel($id);
+            $itemName = $model->item_name; // Store name before deletion
+            $model->delete();
+            Yii::$app->session->setFlash('success', "Item '$itemName' deleted successfully.");
+        } catch (\Exception $e) {
+            Yii::$app->session->setFlash('error', 'Error deleting item: ' . $e->getMessage());
+        }
 
         return $this->redirect(['index']);
     }
